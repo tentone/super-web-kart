@@ -1,19 +1,30 @@
-import { Object3D } from "three";
+import { Object3D, Scene } from "three";
+import { GameObject } from "./game-object";
+import { World } from "world/World";
 
 /**
  * Kart class.
  */
-export class Kart extends Object3D implements GameObject {
+export class Kart extends GameObject {
     constructor() {
         super();
 
+
     }
 
-    public update(time: number, delta: number) {
-        
+    public init(): void {
+    }
+    
+    public create(scene: Scene, world: World): void {
+
+    }
+    
+    public destroy(scene: Scene, world: World): void {
+    }
+    
+    public update(delta: number): void {
     }
 
-    public render() {
-        
+    public render(delta: number): void {
     }
 }

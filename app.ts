@@ -14,8 +14,6 @@ export class App {
 
     constructor(canvas: HTMLCanvasElement) {
         this.canvas = canvas;
-
-
     }
 
     public init() {
@@ -29,6 +27,9 @@ export class App {
         mesh.position.set(0, -1, 0);
         mesh.rotation.set(-Math.PI / 2, 0, 0);
         this.scene.add(mesh);
+        
+        
+
 
         this.kart = new Mesh(new BoxGeometry(1, 1, 3), new MeshBasicMaterial({color: 0x00FF00}));
                 
@@ -67,7 +68,8 @@ export class App {
     }
 
     public update() {
-        this.kart.rotation.y += 0.01;
+
+        
     }
 
     public render() {
