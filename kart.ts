@@ -1,4 +1,4 @@
-import { Object3D, Scene } from "three";
+import { Scene } from "three";
 import { GameObject } from "./game-object";
 import { World } from "world/World";
 
@@ -12,7 +12,9 @@ export class Kart extends GameObject {
 
     }
 
-    public init(): void {
+    public async init(): Promise<void> {
+
+
     }
     
     public create(scene: Scene, world: World): void {

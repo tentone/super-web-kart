@@ -19,8 +19,10 @@ export abstract class GameObject {
 
     /**
      * Initialize the game object.
+     * 
+     * Load resources and prepare the game object.
      */
-    public abstract init(): void;
+    public abstract init(): Promise<void>;
 
     /**
      * The game object to the game world.

@@ -15,7 +15,7 @@ export class LoaderUtils {
             const loader = new GLTFLoader();
             loader.load(url, function ( gltf ) {
                 resolve(gltf);
-            }, function (error) {
+            }, undefined, function (error) {
                 reject(error);
             });
         });
