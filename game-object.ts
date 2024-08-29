@@ -8,6 +8,11 @@ import { World } from "cannon-es";
  */
 export abstract class GameObject {
     /**
+     * Indicates that this is a game object.
+     */
+    public isGameObject: boolean = true;
+
+    /**
      * Scene object.
      */
     public scene: Scene = null;

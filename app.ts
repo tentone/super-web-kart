@@ -55,14 +55,20 @@ export class App {
     }
 
     public start() {
-        this.renderer.setAnimationLoop(() => {
+        this.renderer.setAnimationLoop((callback) => {
+            console.log(callback);
             this.update();
             this.render();
         });
     }
 
-    public update() {
+    public update(delta: number) {
         this.gamepad.update();
+        
+        this.world.step(timeStep);
+        this.cannonDebugger.update();
+
+  
         console.log(this.gamepad.axes);
         
     }
