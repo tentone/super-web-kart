@@ -1,5 +1,4 @@
-import { Scene,  Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, WebGLRenderer, AmbientLight, DirectionalLight } from 'three';
-import { LoaderUtils } from './loader-utils';
+import { Scene,  PerspectiveCamera, WebGLRenderer, AmbientLight, DirectionalLight } from 'three';
 import { World, Vec3 } from 'cannon-es';
 import { GameObject } from './game-object';
 
