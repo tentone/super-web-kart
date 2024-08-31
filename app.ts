@@ -4,6 +4,7 @@ import {AxesHelper} from 'three'
 import { GameObject } from './game-object';
 import { Ground } from './ground';
 import { Kart } from './kart';
+import CannonDebugger from 'cannon-es-debugger'
 
 export class App {
     public canvas: HTMLCanvasElement = null;
@@ -13,6 +14,8 @@ export class App {
     public scene: Scene;
 
     public world: World;
+
+    public physicsDebugger: any = null;
 
     /**
      * Camera to follow the kart around.
@@ -46,6 +49,8 @@ export class App {
         this.world = new World({
             gravity: new Vec3(0, -9.82, 0)
         });
+
+        this.physicsDebugger = CannonDebugger(this.scene, this.world, {color: 0xFF0000, scale: 1.0});
 
         // Lighting
         this.scene.add(new AmbientLight(0xBBBBBB, 1.0));
@@ -81,11 +86,13 @@ export class App {
             this.update(delta);
             this.render(delta);
         });
+
+        this.resize();
     }
 
     public update(delta: number) {
         this.world.fixedStep();
-        // this.cannonDebugger.update();
+        this.physicsDebugger.update();
     }
 
     public render(delta: number) {
