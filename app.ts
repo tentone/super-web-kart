@@ -1,7 +1,7 @@
-import { BoxGeometry, Scene,  Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, WebGLRenderer, CylinderGeometry, AmbientLight, DirectionalLight } from 'three';
+import { Scene,  Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, WebGLRenderer, AmbientLight, DirectionalLight } from 'three';
 import { LoaderUtils } from './loader-utils';
-import { World } from 'cannon-es';
-import { Gamepad } from 'syncinput';
+import { World, Vec3 } from 'cannon-es';
+import { GameObject } from './game-object';
 
 export class App {
     public canvas: HTMLCanvasElement = null;
@@ -12,16 +12,23 @@ export class App {
 
     public world: World;
 
+    /**
+     * Camera to follow the kart around.
+     */
     public camera: PerspectiveCamera;
     
-    public kart: Mesh;
+    /**
+     * Objects that have game logic.
+     */
+    public gameObjects: GameObject[] = [];
 
-    public gamepad: Gamepad;
-
+    /**
+     * Constructor for the app.
+     * 
+     * @param canvas - Where to draw the content
+     */
     constructor(canvas: HTMLCanvasElement) {
         this.canvas = canvas;
-
-        this.gamepad = new Gamepad();
     }
 
     public async init() {
@@ -31,49 +38,41 @@ export class App {
 
         this.scene = new Scene();
 
+        this.world = new World({
+            gravity: new Vec3(0, -9.82, 0)
+        });
+
         // Lighting
         this.scene.add(new AmbientLight(0xBBBBBB, 1.0));
-        
+
         const directional = new DirectionalLight(0xFFFFFF, 1.0);
         this.scene.add(directional);
 
-        const mesh = new Mesh(new PlaneGeometry(1e3, 1e3), new MeshBasicMaterial({color: 0xFF0000}));
-        mesh.position.set(0, -1, 0);
-        mesh.rotation.set(-Math.PI / 2, 0, 0);
-        this.scene.add(mesh);
-        
-        const kart = await LoaderUtils.loadGLTF('assets/cars/race.glb');
-        kart.scene.rotation.set(Math.PI, 0, Math.PI);
-        kart.scene.position.set(0, 0.5, 0);
-        this.scene.add(kart.scene);
-
-
-
+        // Camera
         this.camera = new PerspectiveCamera(75, 1);
         this.camera.position.set(0, 3, 5);
         this.camera.updateMatrix();
     }
 
     public start() {
-        this.renderer.setAnimationLoop((callback) => {
-            console.log(callback);
-            this.update();
-            this.render();
+        for (let i = 0; i < this.gameObjects.length; i++) {
+            this.gameObjects[i].init();
+            this.gameObjects[i].create(this.scene, this.world);
+        }
+
+        this.renderer.setAnimationLoop((delta) => {
+            this.update(delta);
+            this.render(delta);
         });
     }
 
     public update(delta: number) {
-        this.gamepad.update();
-        
-        this.world.step(timeStep);
-        this.cannonDebugger.update();
-
-  
-        console.log(this.gamepad.axes);
-        
+        this.world.fixedStep();
+        // this.cannonDebugger.update();
     }
 
-    public render() {
+    public render(delta: number) {
+
         this.renderer.render(this.scene, this.camera);
     }
 

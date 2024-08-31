@@ -11,17 +11,7 @@ export abstract class GameObject {
      * Indicates that this is a game object.
      */
     public isGameObject: boolean = true;
-
-    /**
-     * Scene object.
-     */
-    public scene: Scene = null;
-
-    /**
-     * Physics world.
-     */
-    public world: World = null;
-
+    
     /**
      * Initialize the game object.
      * 
@@ -46,12 +36,12 @@ export abstract class GameObject {
      * 
      * @param delta - Time since last update.
      */
-    public abstract update(delta: number): void;
+    public update(delta: number): void {};
 
     /**
      * Render the game object.
      * 
      * @param delta - Time since last render.
      */
-    public abstract  render(delta: number): void;
+    public render(delta: number): void {};
 } 
