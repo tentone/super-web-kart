@@ -13,6 +13,7 @@
     "three": "0.167.1",
     "cannon-es": "0.20.0",
     "cannon-es-debugger": "1.0.0",
+    "three-to-cannon": "5.0.1",
     "syncinput": "1.4.0"
   },
   "devDependencies": {

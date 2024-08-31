@@ -5,6 +5,7 @@ import { GameObject } from './game-object';
 import { Ground } from './ground';
 import { Kart } from './kart';
 import CannonDebugger from 'cannon-es-debugger'
+import { Cone } from './cone';
 
 export class App {
     public canvas: HTMLCanvasElement = null;
@@ -43,8 +44,7 @@ export class App {
         this.renderer.shadowMap.enabled = true
 
         this.scene = new Scene();
-
-        this.scene.add(new AxesHelper(5))
+        this.scene.add(new AxesHelper(10));
 
         this.world = new World({
             gravity: new Vec3(0, -9.82, 0)
@@ -60,7 +60,10 @@ export class App {
         directional.castShadow = true;
         this.scene.add(directional);
 
-        this.gameObjects.push(new Kart());
+        // this.gameObjects.push(new Kart());
+        this.gameObjects.push(new Cone());
+        this.gameObjects.push(new Cone());
+        this.gameObjects.push(new Cone());
         this.gameObjects.push(new Ground());
 
         // Camera
@@ -91,11 +94,18 @@ export class App {
     }
 
     public update(delta: number) {
-        this.world.fixedStep();
+        this.world.step(delta);
         this.physicsDebugger.update();
+
+        for (let i = 0; i < this.gameObjects.length; i++) {
+            this.gameObjects[i].update(delta);
+        }
     }
 
     public render(delta: number) {
+        for (let i = 0; i < this.gameObjects.length; i++) {
+            this.gameObjects[i].render(delta);
+        }
 
         this.renderer.render(this.scene, this.camera);
     }
@@ -117,6 +127,12 @@ export class App {
     }
 
     public destroy() {
+        for (let i = 0; i < this.gameObjects.length; i++) {
+            this.gameObjects[i].destroy(this.scene, this.world);
+        }
 
+        this.renderer.dispose();
+        this.renderer.forceContextLoss();
+        this.renderer = null;
     }
 }

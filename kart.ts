@@ -1,4 +1,4 @@
-import { Group, Scene } from "three";
+import { AxesHelper, Group, Scene } from "three";
 import { GameObject } from "./game-object";
 import { World } from "cannon-es";
 import { Keyboard } from "syncinput";
@@ -37,6 +37,8 @@ export class Kart extends GameObject {
             obj.castShadow = true;
             obj.receiveShadow = true;
         });
+
+        this.kart.add(new AxesHelper(1));
 
         console.log('Kart: Kart model loaded', kart)
     }

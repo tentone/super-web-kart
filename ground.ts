@@ -19,6 +19,7 @@ export class Ground extends GameObject {
             shape: new Plane(),
         });
         this.body.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+        this.body.position.set(0, 0, 0);
 
         const plane = new PlaneGeometry(1e3, 1e3, 1, 1);
         const rotate = new Matrix4();
@@ -29,6 +30,7 @@ export class Ground extends GameObject {
         this.mesh = new Mesh(plane, material);
         this.mesh.castShadow = true;
         this.mesh.receiveShadow = true;
+        this.mesh.position.set(0, 0, 0);
     }
     
     public create(scene: Scene, world: World): void {   
