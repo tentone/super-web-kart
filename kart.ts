@@ -33,12 +33,15 @@ export class Kart extends GameObject {
         kart.scene.position.set(0, 0.5, 0);
         this.kart = kart.scene;
 
+        this.kart.traverse(function(obj) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+        });
+
         console.log('Kart: Kart model loaded', kart)
     }
     
     public create(scene: Scene, world: World): void {
-        this.keyboard.init();
-
         scene.add(this.kart);
     }
     

@@ -1,6 +1,8 @@
 import { Scene,  PerspectiveCamera, WebGLRenderer, AmbientLight, DirectionalLight } from 'three';
 import { World, Vec3 } from 'cannon-es';
 import { GameObject } from './game-object';
+import { Ground } from './ground';
+import { Kart } from './kart';
 
 export class App {
     public canvas: HTMLCanvasElement = null;
@@ -45,7 +47,12 @@ export class App {
         this.scene.add(new AmbientLight(0xBBBBBB, 1.0));
 
         const directional = new DirectionalLight(0xFFFFFF, 1.0);
+        directional.position.set(-10, 10, 0);
+        directional.castShadow = true;
         this.scene.add(directional);
+
+        this.gameObjects.push(new Kart());
+        this.gameObjects.push(new Ground());
 
         // Camera
         this.camera = new PerspectiveCamera(75, 1);
@@ -53,12 +60,19 @@ export class App {
         this.camera.updateMatrix();
     }
 
-    public start() {
+    public async start(): Promise<void> {
+        // Create all resource asyncronously
+        const promises: Array<Promise<void>> = [];
         for (let i = 0; i < this.gameObjects.length; i++) {
-            this.gameObjects[i].init();
-            this.gameObjects[i].create(this.scene, this.world);
+            promises.push(this.gameObjects[i].init());
         }
 
+        await Promise.all(promises);
+
+        // Create objeccts in game world
+        for (let i = 0; i < this.gameObjects.length; i++) {
+            this.gameObjects[i].create(this.scene, this.world);
+        }
         this.renderer.setAnimationLoop((delta) => {
             this.update(delta);
             this.render(delta);

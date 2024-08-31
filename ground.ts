@@ -27,6 +27,8 @@ export class Ground extends GameObject {
 
         const material = new MeshPhongMaterial({color: 0xFF8888});
         this.mesh = new Mesh(plane, material);
+        this.mesh.castShadow = true;
+        this.mesh.receiveShadow = true;
     }
     
     public create(scene: Scene, world: World): void {   
