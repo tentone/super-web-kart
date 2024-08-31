@@ -1,5 +1,6 @@
 import { Scene,  PerspectiveCamera, WebGLRenderer, AmbientLight, DirectionalLight } from 'three';
 import { World, Vec3 } from 'cannon-es';
+import {AxesHelper} from 'three'
 import { GameObject } from './game-object';
 import { Ground } from './ground';
 import { Kart } from './kart';
@@ -36,8 +37,11 @@ export class App {
         this.renderer = new WebGLRenderer( {canvas: this.canvas, antialias: true } );
         this.renderer.setPixelRatio( window.devicePixelRatio );
         this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.shadowMap.enabled = true
 
         this.scene = new Scene();
+
+        this.scene.add(new AxesHelper(5))
 
         this.world = new World({
             gravity: new Vec3(0, -9.82, 0)

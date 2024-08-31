@@ -53,7 +53,7 @@ export class Kart extends GameObject {
     
     public update(delta: number): void {
         this.keyboard.update();
-    }
 
-    public render(delta: number): void {}
+        // TODO <ADD CODE HERE>
+    }
 }
