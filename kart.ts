@@ -1,5 +1,5 @@
 import { AxesHelper, Group, Scene } from "three";
-import { Body, Box, Cylinder, HingeConstraint, PointToPointConstraint, Quaternion, RigidVehicle, Shape, Vec3, World } from "cannon-es";
+import { Body, Box, Cylinder, HingeConstraint, PointToPointConstraint, Quaternion, RigidVehicle, Shape, Sphere, Vec3, World } from "cannon-es";
 import { Keyboard, Keys} from "syncinput";
 import { LoaderUtils } from "./loader-utils";
 import { PhysicsObject } from "./physics-object";
@@ -66,12 +66,14 @@ export class Kart extends PhysicsObject {
         this.vehicle = new RigidVehicle({chassisBody: this.body});
         const down = new Vec3(0, -1, 0)
 
+        // const wheelShape = new Cylinder(0.3, 0.3, 0.2, 50);
+        const wheelShape = new Sphere(0.3);
         // Front left wheel
         let fl = new Body({
             type: Body.DYNAMIC,
             mass: 1.0,
         });
-        fl.addShape(new Cylinder(0.3, 0.3, 0.2, 50), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        fl.addShape(wheelShape, new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         fl.position.set(0.5, 0.3, 0.64);
         this.vehicle.addWheel({
             body: fl,
@@ -85,7 +87,7 @@ export class Kart extends PhysicsObject {
             type: Body.DYNAMIC,
             mass: 1.0
         });
-        fr.addShape(new Cylinder(0.3, 0.3, 0.2, 50), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        fr.addShape(wheelShape, new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         fr.position.set(-0.5, 0.3, 0.64);
         this.vehicle.addWheel({
             body: fr,
@@ -99,7 +101,7 @@ export class Kart extends PhysicsObject {
             type: Body.DYNAMIC,
             mass: 1.0
         });
-        rl.addShape(new Cylinder(0.3, 0.3, 0.2, 50), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        rl.addShape(wheelShape, new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         rl.position.set(-0.5, 0.3, -0.88);
         this.vehicle.addWheel({
             body: rl,
@@ -113,7 +115,7 @@ export class Kart extends PhysicsObject {
             type: Body.DYNAMIC,
             mass: 1.0
         });
-        rr.addShape(new Cylinder(0.3, 0.3, 0.2, 50), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        rr.addShape(wheelShape, new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         rr.position.set(0.5, 0.3, -0.88);
         this.vehicle.addWheel({
             body: rr,
@@ -128,7 +130,7 @@ export class Kart extends PhysicsObject {
 
         // Debug axis
         for (let i = 0; i < this.mesh.children.length; i++) {
-            this.mesh.children[i].add(new AxesHelper(0.5));
+            this.mesh.children[i].add(new AxesHelper(1));
         }
 
         console.log('Kart: Kart model loaded', kart, this);
@@ -150,26 +152,22 @@ export class Kart extends PhysicsObject {
     public update(delta: number): void {
         this.keyboard.update();
 
-        const maxSteerVal = Math.PI / 8;
+        const maxSteerVal = Math.PI / 6;
         const maxForce = 10;
         
-        const frontWheelPower = 0;
-        const rearWheelPower = 1;
+        const frontWheelPower = 0.5;
+        const rearWheelPower = 0.5;
 
+        let steeringAngle = 0;
         if (this.keyboard.keyPressed(Keys.A)) {
-            this.vehicle.setSteeringValue(maxSteerVal, 0)
-            this.vehicle.setSteeringValue(maxSteerVal, 1)
-        } else if (this.keyboard.keyPressed(Keys.D)) {
-            this.vehicle.setSteeringValue(-maxSteerVal, 0)
-            this.vehicle.setSteeringValue(-maxSteerVal, 1)
+            steeringAngle += maxSteerVal;
         }
-        else {
-            this.vehicle.setSteeringValue(0, 0)
-            this.vehicle.setSteeringValue(0, 1)
+        if (this.keyboard.keyPressed(Keys.D)) {
+            steeringAngle -= maxSteerVal;
         }
-
-        this.vehicle.setSteeringValue(0, 2)
-        this.vehicle.setSteeringValue(0, 3)
+       
+        this.vehicle.setSteeringValue(steeringAngle, 0)
+        this.vehicle.setSteeringValue(steeringAngle, 1)
 
         let wheelForce = 0;
         if (this.keyboard.keyPressed(Keys.W)) {
@@ -184,9 +182,9 @@ export class Kart extends PhysicsObject {
         this.vehicle.setWheelForce(wheelForce * rearWheelPower, 2);
         this.vehicle.setWheelForce(wheelForce * rearWheelPower, 3);
 
+        this.mesh.children[3].rotation.y = steeringAngle;
+        this.mesh.children[4].rotation.y = steeringAngle;
 
-
-        
 
         super.update(delta);
         // TODO <ADD CODE HERE>
