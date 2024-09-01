@@ -71,7 +71,7 @@ export class Kart extends PhysicsObject {
             type: Body.DYNAMIC,
             mass: 1.0,
         });
-        fl.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        fl.addShape(new Cylinder(0.3, 0.3, 0.2, 50), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         fl.position.set(0.5, 0.3, 0.64);
         this.vehicle.addWheel({
             body: fl,
@@ -85,7 +85,7 @@ export class Kart extends PhysicsObject {
             type: Body.DYNAMIC,
             mass: 1.0
         });
-        fr.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        fr.addShape(new Cylinder(0.3, 0.3, 0.2, 50), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         fr.position.set(-0.5, 0.3, 0.64);
         this.vehicle.addWheel({
             body: fr,
@@ -99,9 +99,8 @@ export class Kart extends PhysicsObject {
             type: Body.DYNAMIC,
             mass: 1.0
         });
-        rl.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        rl.addShape(new Cylinder(0.3, 0.3, 0.2, 50), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         rl.position.set(-0.5, 0.3, -0.88);
-        rl.angularFactor = new Vec3(1, 0, 0);
         this.vehicle.addWheel({
             body: rl,
             position: new Vec3(-0.5, 0.3, -0.88),
@@ -114,9 +113,8 @@ export class Kart extends PhysicsObject {
             type: Body.DYNAMIC,
             mass: 1.0
         });
-        rr.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        rr.addShape(new Cylinder(0.3, 0.3, 0.2, 50), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         rr.position.set(0.5, 0.3, -0.88);
-        rr.angularFactor = new Vec3(1, 0, 0);
         this.vehicle.addWheel({
             body: rr,
             position: new Vec3(0.5, 0.3, -0.88),

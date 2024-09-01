@@ -66,6 +66,7 @@ export class App {
             gravity: new Vec3(0, -9.82, 0),
             allowSleep: true,
         });
+        this.world.defaultContactMaterial.friction = 0.2
         // this.world.allowSleep = true;
         // this.world.quatNormalizeFast = true;
         // this.world.quatNormalizeSkip = 8;
