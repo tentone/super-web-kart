@@ -64,13 +64,10 @@ export class App {
         this.scene.add(new AxesHelper(10));
 
         this.world = new World({
-            gravity: new Vec3(0, -9.82, 0),
+            gravity: new Vec3(0, -12, 0),
             allowSleep: true,
         });
-        this.world.defaultContactMaterial.friction = 0.2
-        // this.world.allowSleep = true;
-        // this.world.quatNormalizeFast = true;
-        // this.world.quatNormalizeSkip = 8;
+        this.world.defaultContactMaterial.friction = 1.0;
 
         this.physicsDebugger = CannonDebugger(this.scene, this.world, {color: 0xFF0000, scale: 1.0});
 
