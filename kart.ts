@@ -1,5 +1,5 @@
 import { AxesHelper, Group, Scene } from "three";
-import { Body, Box, Cylinder, PointToPointConstraint, Quaternion, Shape, Vec3, World } from "cannon-es";
+import { Body, Box, Cylinder, HingeConstraint, PointToPointConstraint, Quaternion, RigidVehicle, Shape, Vec3, World } from "cannon-es";
 import { Keyboard, Keys} from "syncinput";
 import { LoaderUtils } from "./loader-utils";
 import { PhysicsObject } from "./physics-object";
@@ -24,16 +24,9 @@ export class Kart extends PhysicsObject {
     public keyboard: Keyboard = null;
 
     /**
-     * Wheels of the kart.
-     * 
-     * In order: front left, front right, rear left, rear right.
+     * Vehicle constraints for the kart.
      */
-    public wheels: Body[] = [];
-
-    /**
-     * Constrains for the wheels.
-     */
-    public constraints: PointToPointConstraint[] = [];
+    public vehicle: RigidVehicle = null;
 
     public async init(): Promise<void> {
         this.keyboard = new Keyboard();
@@ -70,6 +63,9 @@ export class Kart extends PhysicsObject {
 
         this.body.addShape(new Box(new Vec3(0.3, 0.2, 1.3)), new Vec3(0, 0.35, 0), new Quaternion());
 
+        this.vehicle = new RigidVehicle({chassisBody: this.body});
+        const down = new Vec3(0, -1, 0)
+
         // Front left wheel
         let fl = new Body({
             type: Body.DYNAMIC,
@@ -77,7 +73,12 @@ export class Kart extends PhysicsObject {
         });
         fl.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         fl.position.set(0.5, 0.3, 0.64);
-        this.constraints.push(new PointToPointConstraint(this.body, new Vec3(0.5, 0.3, 0.64), fl));
+        this.vehicle.addWheel({
+            body: fl,
+            position: new Vec3(0.5, 0.3, 0.64),
+            axis: new Vec3(1, 0, 0),
+            direction: down
+        });
 
         // Front right wheel
         let fr = new Body({
@@ -86,7 +87,12 @@ export class Kart extends PhysicsObject {
         });
         fr.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         fr.position.set(-0.5, 0.3, 0.64);
-        this.constraints.push(new PointToPointConstraint(this.body, new Vec3(-0.5, 0.3, 0.64), fr));
+        this.vehicle.addWheel({
+            body: fr,
+            position: new Vec3(-0.5, 0.3, 0.64),
+            axis: new Vec3(-1, 0, 0),
+            direction: down
+        });
 
         // Rear left wheel
         let rl = new Body({
@@ -96,7 +102,12 @@ export class Kart extends PhysicsObject {
         rl.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         rl.position.set(-0.5, 0.3, -0.88);
         rl.angularFactor = new Vec3(1, 0, 0);
-        this.constraints.push(new PointToPointConstraint(this.body, new Vec3(-0.5, 0.3, -0.88), rl, ));
+        this.vehicle.addWheel({
+            body: rl,
+            position: new Vec3(-0.5, 0.3, -0.88),
+            axis: new Vec3(1, 0, 0),
+            direction: down
+        });
 
         // Rear right wheel
         let rr = new Body({
@@ -106,9 +117,16 @@ export class Kart extends PhysicsObject {
         rr.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
         rr.position.set(0.5, 0.3, -0.88);
         rr.angularFactor = new Vec3(1, 0, 0);
-        this.constraints.push(new PointToPointConstraint(this.body, new Vec3(0.5, 0.3, -0.88), rr));
+        this.vehicle.addWheel({
+            body: rr,
+            position: new Vec3(0.5, 0.3, -0.88),
+            axis: new Vec3(1, 0, 0),
+            direction: down
+        });
 
-        this.wheels = [fl, fr, rl, rr];
+        this.vehicle.wheelBodies.forEach((wheelBody) => {
+            wheelBody.angularDamping = 0.4
+        });
 
         // Debug axis
         for (let i = 0; i < this.mesh.children.length; i++) {
@@ -119,53 +137,57 @@ export class Kart extends PhysicsObject {
     }
     
     public create(scene: Scene, world: World): void {   
-        super.create(scene, world);
+        scene.add(this.mesh);
+        this.vehicle.addToWorld(world);
 
-        for (let i = 0; i < this.wheels.length; i++) {
-            world.addBody(this.wheels[i]);
-        }
-
-        for (let i = 0; i < this.constraints.length; i++) {
-            world.addConstraint(this.constraints[i]);
-        }
     }
 
     public destroy(scene: Scene, world: World): void {
         this.keyboard.destroy();
 
-        super.destroy(scene, world);
-
-        for (let i = 0; i < this.constraints.length; i++) {
-            world.removeConstraint(this.constraints[i]);
-        }
-
-        for (let i = 0; i < this.wheels.length; i++) {
-            world.removeBody(this.wheels[i]);
-        }
+        scene.remove(this.mesh);
+        this.vehicle.removeFromWorld(world);
     }
     
     public update(delta: number): void {
         this.keyboard.update();
 
+        const maxSteerVal = Math.PI / 8;
+        const maxForce = 10;
+        
+        const frontWheelPower = 0;
+        const rearWheelPower = 1;
+
+        if (this.keyboard.keyPressed(Keys.A)) {
+            this.vehicle.setSteeringValue(maxSteerVal, 0)
+            this.vehicle.setSteeringValue(maxSteerVal, 1)
+        } else if (this.keyboard.keyPressed(Keys.D)) {
+            this.vehicle.setSteeringValue(-maxSteerVal, 0)
+            this.vehicle.setSteeringValue(-maxSteerVal, 1)
+        }
+        else {
+            this.vehicle.setSteeringValue(0, 0)
+            this.vehicle.setSteeringValue(0, 1)
+        }
+
+        this.vehicle.setSteeringValue(0, 2)
+        this.vehicle.setSteeringValue(0, 3)
+
+        let wheelForce = 0;
+        if (this.keyboard.keyPressed(Keys.W)) {
+            wheelForce += maxForce;
+        }
         if (this.keyboard.keyPressed(Keys.S)) {
-            this.wheels[2].torque.x = -10;
-            this.wheels[3].torque.x = -10;
-        }
-        else if (this.keyboard.keyPressed(Keys.W)) {
-            this.wheels[2].torque.x = 10;
-            this.wheels[3].torque.x = 10;
-        }
-        else 
-        {
-            this.wheels[2].torque.x = 0;
-            this.wheels[3].torque.x = 0;
+            wheelForce -= maxForce;
         }
 
+        this.vehicle.setWheelForce(wheelForce * frontWheelPower, 0);
+        this.vehicle.setWheelForce(wheelForce * frontWheelPower, 1);
+        this.vehicle.setWheelForce(wheelForce * rearWheelPower, 2);
+        this.vehicle.setWheelForce(wheelForce * rearWheelPower, 3);
 
-        // if (this.keyboard.keyPressed(Keys.W)) {
-        //     this.wheels[0].torque.set(10, 0, 0);
-        //     this.wheels[1].torque.set(10, 0, 0);
-        // }
+
+
         
 
         super.update(delta);
