@@ -3,9 +3,9 @@ import { World, Vec3 } from 'cannon-es';
 import {AxesHelper} from 'three'
 import { GameObject } from './game-object';
 import { Ground } from './ground';
-import { Kart } from './kart';
 import CannonDebugger from 'cannon-es-debugger'
 import { Cone } from './cone';
+import { Kart } from './kart';
 
 export class App {
     public canvas: HTMLCanvasElement = null;
@@ -49,6 +49,9 @@ export class App {
         this.world = new World({
             gravity: new Vec3(0, -9.82, 0)
         });
+        // this.world.allowSleep = true;
+        // this.world.quatNormalizeFast = true;
+        // this.world.quatNormalizeSkip = 8;
 
         this.physicsDebugger = CannonDebugger(this.scene, this.world, {color: 0xFF0000, scale: 1.0});
 
@@ -64,6 +67,7 @@ export class App {
         this.gameObjects.push(new Cone());
         this.gameObjects.push(new Cone());
         this.gameObjects.push(new Cone());
+        this.gameObjects.push(new Kart());
         this.gameObjects.push(new Ground());
 
         // Camera
@@ -78,23 +82,34 @@ export class App {
         for (let i = 0; i < this.gameObjects.length; i++) {
             promises.push(this.gameObjects[i].init());
         }
-
         await Promise.all(promises);
 
-        // Create objeccts in game world
+        // Create objects in game world
         for (let i = 0; i < this.gameObjects.length; i++) {
             this.gameObjects[i].create(this.scene, this.world);
         }
-        this.renderer.setAnimationLoop((delta) => {
+
+        let lastFrame = 0;
+
+        this.renderer.setAnimationLoop((time: number) => {
+            const delta = time - lastFrame;
+            
             this.update(delta);
             this.render(delta);
+
+            lastFrame = time;
         });
 
         this.resize();
     }
 
+    /**
+     * Update the game state.
+     * 
+     * @param delta - Time since last update in ms.
+     */
     public update(delta: number) {
-        this.world.step(delta);
+        this.world.fixedStep();
         this.physicsDebugger.update();
 
         for (let i = 0; i < this.gameObjects.length; i++) {
@@ -102,12 +117,13 @@ export class App {
         }
     }
 
+    /**
+     * Render the game state.
+     * 
+     * @param delta - Time since last update in ms.
+     */
     public render(delta: number) {
-        for (let i = 0; i < this.gameObjects.length; i++) {
-            this.gameObjects[i].render(delta);
-        }
-
-        this.renderer.render(this.scene, this.camera);
+         this.renderer.render(this.scene, this.camera);
     }
 
     /**

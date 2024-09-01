@@ -8,11 +8,6 @@ import { World } from "cannon-es";
  */
 export abstract class GameObject {
     /**
-     * Indicates that this is a game object.
-     */
-    public isGameObject: boolean = true;
-    
-    /**
      * Initialize the game object.
      * 
      * Load resources and prepare the game object.
@@ -37,11 +32,4 @@ export abstract class GameObject {
      * @param delta - Time since last update.
      */
     public update(delta: number): void {};
-
-    /**
-     * Render the game object.
-     * 
-     * @param delta - Time since last render.
-     */
-    public render(delta: number): void {};
 } 

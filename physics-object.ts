@@ -36,7 +36,9 @@ export abstract class PhysicsObject extends GameObject {
     }
         
     public update(delta: number): void {
-        this.mesh.position.copy(this.body.position);
-        this.mesh.quaternion.copy(this.body.quaternion);
+        if (this.body.type === Body.DYNAMIC || this.body.type === Body.KINEMATIC) {
+            this.mesh.position.copy(this.body.position);
+            this.mesh.quaternion.copy(this.body.quaternion);
+        }
     }
 }

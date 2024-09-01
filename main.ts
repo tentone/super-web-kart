@@ -5,7 +5,7 @@ const canvas: HTMLCanvasElement = document.getElementById('canvas') as HTMLCanva
 const app = new App(canvas);
 
 await app.init();
-app.start();
+await app.start();
 
 window.addEventListener('resize', () => {
     app.resize();
