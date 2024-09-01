@@ -4,6 +4,9 @@ import { LoaderUtils } from "./loader-utils";
 import { threeToCannon, ShapeType } from 'three-to-cannon';
 import { PhysicsObject } from "./physics-object";
 
+/**
+ * Cone class, represents a cone object to be used in the game.
+ */
 export class Cone extends PhysicsObject {
     public async init(): Promise<void> {
         const model = await LoaderUtils.loadGLTF('assets/cars/cone.glb');

@@ -1,17 +1,11 @@
 import { Matrix4, Mesh, MeshPhongMaterial, PlaneGeometry, Scene } from "three";
-import { GameObject } from "./game-object";
-import { Body, World, Plane } from "cannon-es";
+import { Body, Plane } from "cannon-es";
+import { PhysicsObject } from "./physics-object";
 
-export class Ground extends GameObject {
-    /**
-     * Physics body. 
-     */
-    public body: Body;
-
-    /**
-     * Rendering mesh. 
-     */
-    public mesh: Mesh;
+/**
+ * Ground class, represents the ground object in the game.
+ */
+export class Ground extends PhysicsObject {
 
     public async init(): Promise<void> {
         this.body = new Body({
@@ -32,17 +26,7 @@ export class Ground extends GameObject {
         this.mesh.receiveShadow = true;
         this.mesh.position.set(0, 0, 0);
     }
-    
-    public create(scene: Scene, world: World): void {   
-        world.addBody(this.body);
-        scene.add(this.mesh);
-    }
-    
-    public destroy(scene: Scene, world: World): void {
-        world.removeBody(this.body);
-        scene.remove(this.mesh);
-    }
-    
+
     public update(delta: number): void {}
 
     public render(delta: number): void {}

@@ -32,4 +32,14 @@ export abstract class GameObject {
      * @param delta - Time since last update.
      */
     public update(delta: number): void {};
+
+    /**
+     * Resize the game object.
+     * 
+     * Called when the window is resized.
+     * 
+     * @param width - New width of the canvas.
+     * @param height - New height of the canvas.
+     */
+    public resize(width: number, height: number): void {};
 } 

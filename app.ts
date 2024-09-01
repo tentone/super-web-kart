@@ -6,23 +6,40 @@ import { Ground } from './ground';
 import CannonDebugger from 'cannon-es-debugger'
 import { Cone } from './cone';
 import { Kart } from './kart';
+import { Camera } from './camera';
 
 export class App {
+    /**
+     * Canvas to draw the game on.
+     */
     public canvas: HTMLCanvasElement = null;
 
+    /**
+     * Renderer for the game.
+     */
     public renderer: WebGLRenderer = null;
 
+    /**
+     * Scene for the game.
+     */
     public scene: Scene;
 
+    /**
+     * Physics world for cannon-es.
+     */
     public world: World;
 
+    /**
+     * Physics debugger for cannon-es.
+     */
     public physicsDebugger: any = null;
+
 
     /**
      * Camera to follow the kart around.
      */
-    public camera: PerspectiveCamera;
-    
+    public camera: Camera;
+
     /**
      * Objects that have game logic.
      */
@@ -47,7 +64,8 @@ export class App {
         this.scene.add(new AxesHelper(10));
 
         this.world = new World({
-            gravity: new Vec3(0, -9.82, 0)
+            gravity: new Vec3(0, -9.82, 0),
+            allowSleep: true,
         });
         // this.world.allowSleep = true;
         // this.world.quatNormalizeFast = true;
@@ -63,17 +81,14 @@ export class App {
         directional.castShadow = true;
         this.scene.add(directional);
 
-        // this.gameObjects.push(new Kart());
-        this.gameObjects.push(new Cone());
-        this.gameObjects.push(new Cone());
-        this.gameObjects.push(new Cone());
+        // this.gameObjects.push(new Cone());
+
         this.gameObjects.push(new Kart());
         this.gameObjects.push(new Ground());
 
         // Camera
-        this.camera = new PerspectiveCamera(75, 1);
-        this.camera.position.set(0, 3, 5);
-        this.camera.updateMatrix();
+        this.camera = new Camera();
+        this.gameObjects.push(this.camera);
     }
 
     public async start(): Promise<void> {
@@ -123,7 +138,7 @@ export class App {
      * @param delta - Time since last update in ms.
      */
     public render(delta: number) {
-         this.renderer.render(this.scene, this.camera);
+         this.renderer.render(this.scene, this.camera.camera);
     }
 
     /**
@@ -136,10 +151,11 @@ export class App {
         this.canvas.width = width;
         this.canvas.height =height;
 
-        this.camera.aspect = width / height;
-        this.camera.updateProjectionMatrix();
-
         this.renderer.setSize(width, height);
+
+        for (let i = 0; i < this.gameObjects.length; i++) {
+            this.gameObjects[i].resize(width, height);
+        }
     }
 
     public destroy() {
