@@ -1,10 +1,9 @@
-import { Scene,  PerspectiveCamera, WebGLRenderer, AmbientLight, DirectionalLight } from 'three';
+import { Scene, WebGLRenderer, AmbientLight, DirectionalLight } from 'three';
 import { World, Vec3 } from 'cannon-es';
 import {AxesHelper} from 'three'
 import { GameObject } from './game-object';
 import { Ground } from './ground';
 import CannonDebugger from 'cannon-es-debugger'
-import { Cone } from './cone';
 import { Kart } from './kart';
 import { Camera } from './camera';
 

@@ -1,6 +1,6 @@
 import { AxesHelper, Group, Scene } from "three";
-import { Body, Box, Cylinder, Quaternion, Shape, Vec3, World } from "cannon-es";
-import { Keyboard } from "syncinput";
+import { Body, Box, Cylinder, PointToPointConstraint, Quaternion, Shape, Vec3, World } from "cannon-es";
+import { Keyboard, Keys} from "syncinput";
 import { LoaderUtils } from "./loader-utils";
 import { PhysicsObject } from "./physics-object";
 
@@ -18,6 +18,9 @@ export interface KartController {
  * Can be controlled by the player or AI.
  */
 export class Kart extends PhysicsObject {
+    /**
+     * Keyboard input for the kart.
+     */
     public keyboard: Keyboard = null;
 
     /**
@@ -25,7 +28,12 @@ export class Kart extends PhysicsObject {
      * 
      * In order: front left, front right, rear left, rear right.
      */
-    public wheels: Shape[] = [];
+    public wheels: Body[] = [];
+
+    /**
+     * Constrains for the wheels.
+     */
+    public constraints: PointToPointConstraint[] = [];
 
     public async init(): Promise<void> {
         this.keyboard = new Keyboard();
@@ -54,31 +62,51 @@ export class Kart extends PhysicsObject {
             obj.receiveShadow = true;
         });
 
+        // Body of the kart
         this.body = new Body({
             type: Body.DYNAMIC,
-            mass: 10.0
+            mass: 5.0
         });
-        
-        this.body.position.set(0, 5, 0);
 
-        let shape = new Box(new Vec3(0.45, 0.2, 1.3));
-        this.body.addShape(shape, new Vec3(0, 0.35, 0), new Quaternion());
+        this.body.addShape(new Box(new Vec3(0.3, 0.2, 1.3)), new Vec3(0, 0.35, 0), new Quaternion());
 
         // Front left wheel
-        let fl = new Cylinder(0.3, 0.3, 0.3, 10);
-        this.body.addShape(fl, new Vec3(0.5, 0.3, 0.64), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        let fl = new Body({
+            type: Body.DYNAMIC,
+            mass: 1.0,
+        });
+        fl.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        fl.position.set(0.5, 0.3, 0.64);
+        this.constraints.push(new PointToPointConstraint(this.body, new Vec3(0.5, 0.3, 0.64), fl));
 
         // Front right wheel
-        let fr = new Cylinder(0.3, 0.3, 0.3, 10);
-        this.body.addShape(fr, new Vec3(-0.5, 0.3, 0.64), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        let fr = new Body({
+            type: Body.DYNAMIC,
+            mass: 1.0
+        });
+        fr.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        fr.position.set(-0.5, 0.3, 0.64);
+        this.constraints.push(new PointToPointConstraint(this.body, new Vec3(-0.5, 0.3, 0.64), fr));
 
         // Rear left wheel
-        let rl = new Cylinder(0.3, 0.3, 0.3, 10);
-        this.body.addShape(rl, new Vec3(-0.5, 0.3, -0.88), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        let rl = new Body({
+            type: Body.DYNAMIC,
+            mass: 1.0
+        });
+        rl.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        rl.position.set(-0.5, 0.3, -0.88);
+        rl.angularFactor = new Vec3(1, 0, 0);
+        this.constraints.push(new PointToPointConstraint(this.body, new Vec3(-0.5, 0.3, -0.88), rl, ));
 
         // Rear right wheel
-        let rr = new Cylinder(0.3, 0.3, 0.3, 10);
-        this.body.addShape(rr, new Vec3(0.5, 0.3, -0.88), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        let rr = new Body({
+            type: Body.DYNAMIC,
+            mass: 1.0
+        });
+        rr.addShape(new Cylinder(0.3, 0.3, 0.2, 10), new Vec3(), new Quaternion().setFromEuler(Math.PI / 2, 0, Math.PI / 2));
+        rr.position.set(0.5, 0.3, -0.88);
+        rr.angularFactor = new Vec3(1, 0, 0);
+        this.constraints.push(new PointToPointConstraint(this.body, new Vec3(0.5, 0.3, -0.88), rr));
 
         this.wheels = [fl, fr, rl, rr];
 
@@ -87,21 +115,58 @@ export class Kart extends PhysicsObject {
             this.mesh.children[i].add(new AxesHelper(0.5));
         }
 
-        console.log('Kart: Kart model loaded', kart, shape, this.mesh);
+        console.log('Kart: Kart model loaded', kart, this);
     }
     
     public create(scene: Scene, world: World): void {   
         super.create(scene, world);
+
+        for (let i = 0; i < this.wheels.length; i++) {
+            world.addBody(this.wheels[i]);
+        }
+
+        for (let i = 0; i < this.constraints.length; i++) {
+            world.addConstraint(this.constraints[i]);
+        }
     }
 
     public destroy(scene: Scene, world: World): void {
         this.keyboard.destroy();
 
         super.destroy(scene, world);
+
+        for (let i = 0; i < this.constraints.length; i++) {
+            world.removeConstraint(this.constraints[i]);
+        }
+
+        for (let i = 0; i < this.wheels.length; i++) {
+            world.removeBody(this.wheels[i]);
+        }
     }
     
     public update(delta: number): void {
         this.keyboard.update();
+
+        if (this.keyboard.keyPressed(Keys.S)) {
+            this.wheels[2].torque.x = -10;
+            this.wheels[3].torque.x = -10;
+        }
+        else if (this.keyboard.keyPressed(Keys.W)) {
+            this.wheels[2].torque.x = 10;
+            this.wheels[3].torque.x = 10;
+        }
+        else 
+        {
+            this.wheels[2].torque.x = 0;
+            this.wheels[3].torque.x = 0;
+        }
+
+
+        // if (this.keyboard.keyPressed(Keys.W)) {
+        //     this.wheels[0].torque.set(10, 0, 0);
+        //     this.wheels[1].torque.set(10, 0, 0);
+        // }
+        
 
         super.update(delta);
         // TODO <ADD CODE HERE>
