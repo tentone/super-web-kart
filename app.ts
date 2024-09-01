@@ -6,6 +6,7 @@ import { Ground } from './ground';
 import CannonDebugger from 'cannon-es-debugger'
 import { Kart } from './kart';
 import { Camera } from './camera';
+import { Cone } from './cone';
 
 export class App {
     /**
@@ -81,13 +82,14 @@ export class App {
         directional.castShadow = true;
         this.scene.add(directional);
 
-        // this.gameObjects.push(new Cone());
+        this.gameObjects.push(new Cone());
 
-        this.gameObjects.push(new Kart());
+        const kart = new Kart()
+        this.gameObjects.push(kart);
         this.gameObjects.push(new Ground());
 
         // Camera
-        this.camera = new Camera();
+        this.camera = new Camera(kart.mesh);
         this.gameObjects.push(this.camera);
     }
 

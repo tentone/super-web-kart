@@ -62,12 +62,12 @@ export class Kart extends PhysicsObject {
         });
 
         this.body.addShape(new Box(new Vec3(0.3, 0.2, 1.3)), new Vec3(0, 0.35, 0), new Quaternion());
-
+        this.body.position.set(0, 0.5, 0);
         this.vehicle = new RigidVehicle({chassisBody: this.body});
         const down = new Vec3(0, -1, 0)
 
-        // const wheelShape = new Cylinder(0.3, 0.3, 0.2, 50);
         const wheelShape = new Sphere(0.3);
+
         // Front left wheel
         let fl = new Body({
             type: Body.DYNAMIC,
