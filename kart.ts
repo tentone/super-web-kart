@@ -61,7 +61,7 @@ export class Kart extends PhysicsObject {
             mass: 1.0
         });
 
-        this.body.addShape(new Box(new Vec3(0.3, 0.2, 1.3)), new Vec3(0, 0.35, 0), new Quaternion());
+        this.body.addShape(new Box(new Vec3(0.5, 0.1, 1.3)), new Vec3(0, 0.35, 0), new Quaternion());
         this.body.position.set(0, 0.5, 0);
         this.vehicle = new RigidVehicle({chassisBody: this.body});
         const down = new Vec3(0, -1, 0)
@@ -125,7 +125,7 @@ export class Kart extends PhysicsObject {
         });
 
         this.vehicle.wheelBodies.forEach((wheelBody) => {
-            wheelBody.angularDamping = 0.4
+            wheelBody.angularDamping = 0.6;
         });
 
         // Debug axis
@@ -158,7 +158,7 @@ export class Kart extends PhysicsObject {
         
         const downForce = -10;
 
-        const frontWheelPower = 1.0;
+        const frontWheelPower = 0.0;
         const rearWheelPower = 1.0;
 
         let steeringAngle = 0;
@@ -179,25 +179,34 @@ export class Kart extends PhysicsObject {
         if (this.keyboard.keyPressed(Keys.S)) {
             wheelForce -= maxAccForce;
         }
+        
 
-        const speed = (this.vehicle.getWheelSpeed(0) + this.vehicle.getWheelSpeed(1)) / 2;
-
-        console.log('Kart: Speed', speed);
+        if (this.keyboard.keyJustPressed(Keys.R)) {
+            this.body.velocity.set(0, 0, 0);
+            this.body.position.y = 5;
+            // this.body.fixedRotation = true;
+        }
 
         this.vehicle.setWheelForce(wheelForce * frontWheelPower, 0);
         this.vehicle.setWheelForce(wheelForce * frontWheelPower, 1);
         this.vehicle.setWheelForce(wheelForce * rearWheelPower, 2);
         this.vehicle.setWheelForce(wheelForce * rearWheelPower, 3);
 
-        // this.vehicle.chassisBody.force.set(0, downForce, 0);
-        for (const wheelBody of this.vehicle.wheelBodies) {
-            wheelBody.force.set(0, downForce, 0);
-        }
 
+        this.mesh.children[1].position.y = this.vehicle.wheelBodies[0].position.y;
+        this.mesh.children[2].position.y = this.vehicle.wheelBodies[1].position.y;
         this.mesh.children[3].rotation.y = steeringAngle;
         this.mesh.children[4].rotation.y = steeringAngle;
 
+        // Animate wheel rotation
+        for (let i = 0; i < 2; i++) {
+            this.mesh.children[i + 1].rotation.x += this.vehicle.getWheelSpeed(i) * 0.01;
+        }
 
+        // Apply down force to all wheels
+        for (const wheelBody of this.vehicle.wheelBodies) {
+            wheelBody.force.set(0, downForce, 0);
+        }
 
         super.update(delta);
         // TODO <ADD CODE HERE>

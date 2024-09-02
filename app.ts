@@ -1,4 +1,4 @@
-import { Scene, WebGLRenderer, AmbientLight, DirectionalLight } from 'three';
+import { Scene, WebGLRenderer, AmbientLight, DirectionalLight, Vector3 } from 'three';
 import { World, Vec3 } from 'cannon-es';
 import {AxesHelper} from 'three'
 import { GameObject } from './game-object';
@@ -7,6 +7,7 @@ import CannonDebugger from 'cannon-es-debugger'
 import { Kart } from './kart';
 import { KartCamera } from './kart-camera';
 import { Cone } from './cone';
+import { Box } from './box'; 
 
 export class App {
     /**
@@ -78,7 +79,8 @@ export class App {
         directional.castShadow = true;
         this.scene.add(directional);
 
-        this.gameObjects.push(new Cone());
+        this.gameObjects.push(new Cone(new Vector3(-3, 3, 3)));
+        this.gameObjects.push(new Box(new Vector3(3, 5, 3)));
 
         const kart = new Kart()
         this.gameObjects.push(kart);

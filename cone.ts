@@ -1,13 +1,24 @@
-import { AxesHelper } from "three";
+import { AxesHelper, Vector3 } from "three";
 import { Body, Cylinder, Quaternion, Vec3 } from "cannon-es";
 import { LoaderUtils } from "./loader-utils";
-import { threeToCannon, ShapeType } from 'three-to-cannon';
 import { PhysicsObject } from "./physics-object";
 
 /**
  * Cone class, represents a cone object to be used in the game.
  */
 export class Cone extends PhysicsObject {
+    /**
+     * Initial position.
+     */
+    public pos: Vector3;
+
+    public constructor(pos?: Vector3) {
+        super();
+        
+        this.pos = pos || null;
+    }
+
+        
     public async init(): Promise<void> {
         const model = await LoaderUtils.loadGLTF('assets/cars/cone.glb');
         model.scene.rotation.set(Math.PI, 0, Math.PI);
@@ -25,9 +36,12 @@ export class Cone extends PhysicsObject {
             linearDamping: 0.01,
             angularDamping: 0.01,
         });
-        this.body.position.set(-3, 2, 3);
         this.body.addShape(shape, new Vec3(0, 0.3, 0), new Quaternion());
 
+        if (this.pos) {
+            this.body.position.copy(this.pos as any);
+        }
+    
         this.mesh.add(new AxesHelper(1));
     }
 }

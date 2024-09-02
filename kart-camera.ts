@@ -14,11 +14,25 @@ export class KartCamera extends GameObject {
      */
     public kart: Kart;
 
+    /**
+     * Offset of the camera position relative to the kart.
+     */
+    public positionOffset: Vector3 = new Vector3(0, 2, -3.6);
+
+    /**
+     * Offset of the camera target relative to the kart.
+     */
+    public targetOffset: Vector3 = new Vector3(0, 0, 10);
+
+    /**
+     * Constructor for the kart camera.
+     * 
+     * @param kart - Kart to follow.
+     */
     constructor(kart: Kart) {
         super();
      
         this.kart = kart;
-
     }
 
 
@@ -44,23 +58,26 @@ export class KartCamera extends GameObject {
     }
     
     public update(delta: number): void {
-        // Get the position of the kart
-        const position = new Vector3();
-        this.kart.mesh.getWorldPosition(position);
-
         // Rotation of the kart
         const quarternion = new Quaternion();
         this.kart.mesh.getWorldQuaternion(quarternion);
 
-        const vector = new Vector3(0, -0.4, 0.8);
-        vector.applyQuaternion(quarternion);
+        // Offset of the camera relative to the kart
+        const positionOffset = this.positionOffset.clone();
+        positionOffset.applyQuaternion(quarternion);
 
+        // Get the position of the kart
+        const position = new Vector3();
+        const targetOffset = this.targetOffset.clone();
+        targetOffset.applyQuaternion(quarternion);
+        this.kart.mesh.getWorldPosition(position);
 
+        // Set the camera position and look at the kart
         this.camera.position.copy(position);
-        this.camera.position.addScaledVector(vector, -5);
+        this.camera.position.add(positionOffset);
 
-
-
+        // Offset target
+        position.add(targetOffset);
         this.camera.lookAt(position);
         this.camera.updateMatrix();
     }
