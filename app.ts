@@ -1,4 +1,4 @@
-import { Scene, WebGLRenderer, AmbientLight, DirectionalLight, Vector3 } from 'three';
+import { Scene, WebGLRenderer, AmbientLight, DirectionalLight, Vector3, MathUtils } from 'three';
 import { World, Vec3 } from 'cannon-es';
 import {AxesHelper} from 'three'
 import { GameObject } from './game-object';
@@ -88,6 +88,15 @@ export class App {
         uniforms['rayleigh'].value = 3;
         uniforms['mieCoefficient'].value = 0.005;
         uniforms['mieDirectionalG'].value =  0.7;
+
+        const phi = MathUtils.degToRad( 90 - 2);
+        const theta = MathUtils.degToRad( 180);
+        let sun = new Vector3();
+        sun.setFromSphericalCoords( 1, phi, theta );
+
+        uniforms[ 'sunPosition' ].value.copy( sun );
+
+
 		this.scene.add(sky);
 
         this.gameObjects.push(new Cone(new Vector3(-3, 3, 3)));
