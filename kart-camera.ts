@@ -1,4 +1,4 @@
-import { Object3D, PerspectiveCamera, Quaternion, Scene, Vector3 } from "three";
+import { PerspectiveCamera, Quaternion, Scene, Vector3 } from "three";
 import { World } from "world/World";
 import { GameObject } from "./game-object";
 import { Kart } from "./kart";
@@ -17,12 +17,15 @@ export class KartCamera extends GameObject {
     /**
      * Offset of the camera position relative to the kart.
      */
-    public positionOffset: Vector3 = new Vector3(0, 2, -3.6);
+    public positionOffset: Vector3 = new Vector3(0, 3, -5);
+    //public positionOffset: Vector3 = new Vector3(0, 400, -5);
 
     /**
      * Offset of the camera target relative to the kart.
      */
     public targetOffset: Vector3 = new Vector3(0, 0, 10);
+    //public targetOffset: Vector3 = new Vector3(0, 0, 0);
+
 
     /**
      * Constructor for the kart camera.
@@ -35,18 +38,8 @@ export class KartCamera extends GameObject {
         this.kart = kart;
     }
 
-
     public async init(): Promise<void> {
         this.camera = new PerspectiveCamera(75, 1);
-
-        
-
-        // this.camera.position.set(5, 3, 0);
-        // this.camera.rotation.set(0, Math.PI / 2, 0);
-
-        this.camera.position.set(0, 5, 0);
-
-        this.camera.updateMatrix();
     }
 
     public create(scene: Scene, world: World): void {

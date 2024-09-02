@@ -1,7 +1,10 @@
-import { AxesHelper, Vector3 } from "three";
-import { Body, Cylinder, Quaternion, Vec3 } from "cannon-es";
+import { AxesHelper, Group, Vector3 } from "three";
+import { Body, Box, Cylinder, Quaternion, Vec3 } from "cannon-es";
 import { PhysicsObject } from "./physics-object";
 import { LoaderUtils } from "./loader-utils";
+import { ShapeType, threeToCannon } from "three-to-cannon";
+
+
 
 /**
  * Represents a section of the race track.
@@ -12,37 +15,117 @@ export class TrackBlock extends PhysicsObject {
      */
     public pos: Vector3;
 
-    public constructor(pos?: Vector3) {
+    /**
+     * Rotation of the track block.
+     */
+    public rot: number = 0;
+
+    public type: string = 'straight'; // straight, bend
+
+    /**
+     * Constructor for the track block.
+     * 
+     * @param pos - Initial position.
+     * @param rot - Rotation of the track block.
+     */
+    public constructor(pos: Vector3 = null, rot: number = 0, type: string = 'straight') {
         super();
         
-        this.pos = pos || null;
+        this.pos = pos;
+        this.rot = rot;
+        this.type = type;
     }
 
     
     public async init(): Promise<void> {
-        const model = await LoaderUtils.loadGLTF('assets/cars/cone.glb');
-        model.scene.rotation.set(Math.PI, 0, Math.PI);
-        this.mesh = model.scene;
+        this.mesh = new Group();
+
+
+        this.body = new Body({
+            type: Body.STATIC,
+        });
+
+        if (this.type === 'straight')
+        {
+            const track = await LoaderUtils.loadGLTF('assets/city/road_straight.glb');
+            track.scene.rotation.set(Math.PI, 0, Math.PI);
+            track.scene.scale.setScalar(20);
+            track.scene.position.set(0, -0.1, 15);
+            this.mesh.add(track.scene);
+
+            this.body.addShape(new Box(new Vec3(10, 0.1, 10)), new Vec3(0, 0, 0));
+            this.body.addShape(new Box(new Vec3(10, 0.1, 0.5)), new Vec3(0, 0.2, 8.5));
+            this.body.addShape(new Box(new Vec3(10, 0.1, 0.5)), new Vec3(0, 0.2, -8.5));
+
+            const barrier = await LoaderUtils.loadGLTF('assets/city/road_straightBarrier.glb');
+            barrier.scene.rotation.set(Math.PI, Math.PI / 2, Math.PI);
+            barrier.scene.scale.setScalar(20);
+            barrier.scene.position.set(-15, 0, 0);
+            this.mesh.add(barrier.scene);
+
+            this.body.addShape(new Box(new Vec3(10, 1, 0.5)), new Vec3(0, 1, 9.5));
+            this.body.addShape(new Box(new Vec3(10, 1, 0.5)), new Vec3(0, 1, -9.5));
+        }
+        else if (this.type === 'bend') 
+        {
+            const track = await LoaderUtils.loadGLTF('assets/city/road_bend.glb');
+            track.scene.rotation.set(Math.PI, 0, Math.PI);
+            track.scene.scale.setScalar(20);
+            track.scene.position.set(0, -0.1, 15);
+            this.mesh.add(track.scene);
+
+            this.body.addShape(new Box(new Vec3(10, 0.1, 10)), new Vec3(0, 0, 0));
+
+            const barrier = await LoaderUtils.loadGLTF('assets/city/road_bendBarrier.glb');
+            barrier.scene.rotation.set(Math.PI,0, Math.PI);
+            barrier.scene.scale.setScalar(20);
+            barrier.scene.position.set(0, 0, 15);
+            this.mesh.add(barrier.scene);
+       
+            for (let i = Math.PI / 2; i <= Math.PI; i += 0.05) {
+
+
+                let r = 19.7;
+                let px = Math.sin(i) * r - 10;
+                let py = Math.cos(i) * r + 10;
+                this.body.addShape(new Cylinder(0.4, 0.4, 2.0), new Vec3(px, 1, py));
+
+                r = 19;
+                px = Math.sin(i) * r - 10;
+                py = Math.cos(i) * r + 10;
+                this.body.addShape(new Cylinder(1, 1, 0.2), new Vec3(px, 0.2, py));
+            }
+
+            this.body.addShape(new Cylinder(0.5, 1, 2.0), new Vec3(-10, 1, 10));
+            this.body.addShape(new Cylinder(2, 2, 0.2), new Vec3(-10, 0.2, 10));
+        }
+        else if (this.type === 'curve')
+        {
+            
+        }
+
+
+
+
+         // const shape = new Cylinder(0.1, 0.3, 0.6, 8);
+        // this.body.addShape(shape, new Vec3(0, 0.3, 0), new Quaternion());
+
+        if (this.pos) {
+            this.mesh.position.copy(this.pos);
+            this.body.position.copy(this.pos as any);
+        }
+
+        if (this.rot) {
+            this.mesh.rotation.set(0, this.rot, 0);
+            this.body.quaternion.setFromEuler(0, this.rot, 0);
+        }
+    
         this.mesh.traverse(function(obj) {
             obj.castShadow = true;
             obj.receiveShadow = true;
         });
 
-        const shape = new Cylinder(0.1, 0.3, 0.6, 8);
-
-        this.body = new Body({
-            type: Body.DYNAMIC,
-            mass: 0.01,
-            linearDamping: 0.01,
-            angularDamping: 0.01,
-        });
-        this.body.addShape(shape, new Vec3(0, 0.3, 0), new Quaternion());
-
-        if (this.pos) {
-            this.body.position.copy(this.pos as any);
-        }
-    
-        this.mesh.add(new AxesHelper(1));
+        this.mesh.add(new AxesHelper(10));
     }
 
     public update(delta: number): void {}

@@ -8,6 +8,7 @@ import { Kart } from './kart';
 import { KartCamera } from './kart-camera';
 import { Cone } from './cone';
 import { Box } from './box'; 
+import { TrackBlock } from './track-block';
 
 export class App {
     /**
@@ -85,6 +86,40 @@ export class App {
         const kart = new Kart()
         this.gameObjects.push(kart);
         this.gameObjects.push(new Ground());
+
+        // Track
+        this.gameObjects.push(new TrackBlock(new Vector3(0, 0, 0), 0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(20, 0, 0), 0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(40, 0, 0), 0, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(40, 0, 20), Math.PI, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(60, 0, 20),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(80, 0, 20),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(100, 0, 20),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(120, 0, 20),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(140, 0, 20), 0, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(140, 0, 40), -Math.PI / 2, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(120, 0, 40), Math.PI / 2, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(120, 0, 60), Math.PI / 2, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(120, 0, 80), Math.PI / 2, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(120, 0, 100), -Math.PI / 2, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(100, 0, 100),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(80, 0, 100),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(60, 0, 100),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(40, 0, 100), Math.PI / 2, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(40, 0, 120), -Math.PI / 2, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(20, 0, 120),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(0, 0, 120),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(-20, 0, 120),0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(-40, 0, 120), Math.PI, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(-40, 0, 100), Math.PI / 2, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(-40, 0, 80), Math.PI / 2, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(-40, 0, 60), Math.PI / 2, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(-40, 0, 40), Math.PI / 2, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(-40, 0, 20), 0, 'bend'));
+        this.gameObjects.push(new TrackBlock(new Vector3(-60, 0, 20), -Math.PI, 'bend'))
+        this.gameObjects.push(new TrackBlock(new Vector3(-60, 0, 0), Math.PI / 2, 'bend'))
+        this.gameObjects.push(new TrackBlock(new Vector3(-40, 0, 0), 0, 'straight'));
+        this.gameObjects.push(new TrackBlock(new Vector3(-20, 0, 0), 0, 'straight'));
 
         // Camera
         this.camera = new KartCamera(kart);
