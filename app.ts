@@ -5,7 +5,7 @@ import { GameObject } from './game-object';
 import { Ground } from './ground';
 import CannonDebugger from 'cannon-es-debugger'
 import { Kart } from './kart';
-import { Camera } from './camera';
+import { KartCamera } from './kart-camera';
 import { Cone } from './cone';
 
 export class App {
@@ -34,11 +34,10 @@ export class App {
      */
     public physicsDebugger: any = null;
 
-
     /**
      * Camera to follow the kart around.
      */
-    public camera: Camera;
+    public camera: KartCamera;
 
     /**
      * Objects that have game logic.
@@ -86,7 +85,7 @@ export class App {
         this.gameObjects.push(new Ground());
 
         // Camera
-        this.camera = new Camera(kart.mesh);
+        this.camera = new KartCamera(kart);
         this.gameObjects.push(this.camera);
     }
 

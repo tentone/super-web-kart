@@ -1,5 +1,5 @@
 import { AxesHelper, Group, Scene } from "three";
-import { Body, Box, Cylinder, HingeConstraint, PointToPointConstraint, Quaternion, RigidVehicle, Shape, Sphere, Vec3, World } from "cannon-es";
+import { Body, Box, Quaternion, RigidVehicle, Sphere, Vec3, World } from "cannon-es";
 import { Keyboard, Keys} from "syncinput";
 import { LoaderUtils } from "./loader-utils";
 import { PhysicsObject } from "./physics-object";
@@ -184,8 +184,6 @@ export class Kart extends PhysicsObject {
 
         console.log('Kart: Speed', speed);
 
-
-
         this.vehicle.setWheelForce(wheelForce * frontWheelPower, 0);
         this.vehicle.setWheelForce(wheelForce * frontWheelPower, 1);
         this.vehicle.setWheelForce(wheelForce * rearWheelPower, 2);
@@ -198,6 +196,7 @@ export class Kart extends PhysicsObject {
 
         this.mesh.children[3].rotation.y = steeringAngle;
         this.mesh.children[4].rotation.y = steeringAngle;
+
 
 
         super.update(delta);
