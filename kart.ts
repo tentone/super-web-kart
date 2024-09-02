@@ -8,8 +8,20 @@ import { PhysicsObject } from "./physics-object";
  * Kart controller object.
  */
 export interface KartController {
+    /**
+     * Get the steering value from -1 to 1.
+     */
+    getSteering(): number;
 
-    // TODO <ADD CODE HERE>   
+    /**
+     * Get the accelerator value from 0 to 1.
+     */
+    getAccelerator(): number;
+
+    /**
+     * Get the brake value from 0 to 1.
+     */
+    getBrake(): number;
 }
 
 /**
@@ -179,7 +191,6 @@ export class Kart extends PhysicsObject {
         if (this.keyboard.keyPressed(Keys.S)) {
             wheelForce -= maxAccForce;
         }
-        
 
         if (this.keyboard.keyJustPressed(Keys.R)) {
             this.body.velocity.set(0, 0, 0);
