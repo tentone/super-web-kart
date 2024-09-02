@@ -9,6 +9,7 @@ import { KartCamera } from './kart-camera';
 import { Cone } from './cone';
 import { Box } from './box'; 
 import { TrackBlock } from './track-block';
+import { Sky } from 'three/examples/jsm/objects/Sky';
 
 export class App {
     /**
@@ -79,6 +80,15 @@ export class App {
         directional.position.set(-10, 10, 0);
         directional.castShadow = true;
         this.scene.add(directional);
+
+        const sky = new Sky();
+		sky.scale.setScalar(450000);
+        const uniforms = sky.material.uniforms;
+        uniforms['turbidity'].value = 10;
+        uniforms['rayleigh'].value = 3;
+        uniforms['mieCoefficient'].value = 0.005;
+        uniforms['mieDirectionalG'].value =  0.7;
+		this.scene.add(sky);
 
         this.gameObjects.push(new Cone(new Vector3(-3, 3, 3)));
         this.gameObjects.push(new Box(new Vector3(3, 5, 3)));
