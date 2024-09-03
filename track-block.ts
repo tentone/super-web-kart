@@ -50,7 +50,7 @@ export class TrackBlock extends PhysicsObject {
 
         if (this.type === 'straight')
         {
-            const track = await LoaderUtils.loadGLTF('assets/city/road_straight.glb');
+            const track = await LoaderUtils.loadGLTF('assets/track/road_straight.glb');
             track.scene.rotation.set(Math.PI, 0, Math.PI);
             track.scene.scale.setScalar(20);
             track.scene.position.set(0, -0.1, 15);
@@ -60,7 +60,7 @@ export class TrackBlock extends PhysicsObject {
             this.body.addShape(new Box(new Vec3(10, 0.1, 0.5)), new Vec3(0, 0.2, 8.5));
             this.body.addShape(new Box(new Vec3(10, 0.1, 0.5)), new Vec3(0, 0.2, -8.5));
 
-            const barrier = await LoaderUtils.loadGLTF('assets/city/road_straight_barrier.glb');
+            const barrier = await LoaderUtils.loadGLTF('assets/track/road_straight_barrier.glb');
             barrier.scene.rotation.set(Math.PI, Math.PI / 2, Math.PI);
             barrier.scene.scale.setScalar(20);
             barrier.scene.position.set(-15, 0, 0);
@@ -73,7 +73,7 @@ export class TrackBlock extends PhysicsObject {
         {
             const wallMode = 'box'; // box, cylinder
 
-            const track = await LoaderUtils.loadGLTF('assets/city/road_bend.glb');
+            const track = await LoaderUtils.loadGLTF('assets/track/road_bend.glb');
             track.scene.rotation.set(Math.PI, 0, Math.PI);
             track.scene.scale.setScalar(20);
             track.scene.position.set(0, -0.1, 15);
@@ -81,7 +81,7 @@ export class TrackBlock extends PhysicsObject {
 
             this.body.addShape(new Box(new Vec3(10, 0.1, 10)), new Vec3(0, 0, 0));
 
-            const barrier = await LoaderUtils.loadGLTF('assets/city/road_bend_barrier.glb');
+            const barrier = await LoaderUtils.loadGLTF('assets/track/road_bend_barrier.glb');
             barrier.scene.rotation.set(Math.PI,0, Math.PI);
             barrier.scene.scale.setScalar(20);
             barrier.scene.position.set(0, 0, 15);
@@ -117,7 +117,7 @@ export class TrackBlock extends PhysicsObject {
         }
         else if (this.type === 'curve')
         {
-            const track = await LoaderUtils.loadGLTF('assets/city/road_curve.glb');
+            const track = await LoaderUtils.loadGLTF('assets/track/road_curve.glb');
             track.scene.rotation.set(Math.PI, 0, Math.PI);
             track.scene.scale.setScalar(20);
             track.scene.position.set(0, -0.1, 15);
@@ -125,7 +125,7 @@ export class TrackBlock extends PhysicsObject {
 
             this.body.addShape(new Box(new Vec3(20, 0.1, 20)), new Vec3(0, 0, 0));
 
-            const barrier = await LoaderUtils.loadGLTF('assets/city/road_curve_barrier.glb');
+            const barrier = await LoaderUtils.loadGLTF('assets/track/road_curve_barrier.glb');
             barrier.scene.rotation.set(Math.PI,0, Math.PI);
             barrier.scene.scale.setScalar(20);
             barrier.scene.position.set(0, 0, 15);
