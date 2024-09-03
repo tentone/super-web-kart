@@ -72,6 +72,18 @@ export class Kart extends PhysicsObject {
      */
     public kartWeight: number = 1.0;
 
+    /**
+     * Initial position.
+     */
+    public pos: Vector3;
+
+    public constructor(pos: Vector3 = new Vector3(0, 1, 0)) {
+        super();
+        
+        this.pos = pos;
+    }
+
+
     public async init(): Promise<void> {
         this.controller = new KartPlayerController();
 
@@ -175,7 +187,14 @@ export class Kart extends PhysicsObject {
         }
 
         this.body.linearDamping = this.velocityDamping;
-        this.body.position.set(0, 3, 0);
+
+        if (this.pos) {
+            this.body.position.copy(this.pos as any);
+            for(const wheelBody of this.vehicle.wheelBodies) {
+                wheelBody.position.vadd(this.pos as any, wheelBody.position);
+            }
+        }
+        this.body.quaternion.setFromEuler(0, Math.PI / 2, 0);
 
         // Debug axis
         for (let i = 0; i < this.mesh.children.length; i++) {

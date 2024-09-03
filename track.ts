@@ -1,10 +1,15 @@
-import { Vector3 } from "three";
+import { Scene, Vector3 } from "three";
 import { Cone } from "./cone";
 import { GameObject } from "./game-object";
 import { TrackBlock } from "./track-block";
 import { Box } from "./box";
 
-export function createTrackB(game: GameObject[]) {
+/**
+ * Create the race track
+ * 
+ * @param gameObjects - Array of game objects, to which the track will be added.
+ */
+export function createTrackB(game: GameObject[], scene: Scene) {
     // Track
     game.push(new TrackBlock(new Vector3(0, 0, 0), 0, 'straight'));
     game.push(new TrackBlock(new Vector3(20, 0, 0), 0, 'straight'));
@@ -50,7 +55,7 @@ export function createTrackB(game: GameObject[]) {
  * 
  * @param gameObjects - Array of game objects, to which the track will be added.
  */
-export function createTrackA(game: GameObject[]) {
+export function createTrackA(game: GameObject[], scene: Scene) {
     // Obstacles
     game.push(new Cone(new Vector3(5, 3, 0)));
     game.push(new Cone(new Vector3(10, 3, 0)));

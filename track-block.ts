@@ -2,9 +2,12 @@ import { AxesHelper, Group, Vector3 } from "three";
 import { Body, Box, Cylinder, Quaternion, Vec3 } from "cannon-es";
 import { PhysicsObject } from "./physics-object";
 import { LoaderUtils } from "./loader-utils";
-import { ShapeType, threeToCannon } from "three-to-cannon";
 
-
+export enum TrackBlockType {
+    STRAIGHT = 'straight',
+    BEND = 'bend',
+    CURVE = 'curve',
+}
 
 /**
  * Represents a section of the race track.
@@ -71,8 +74,6 @@ export class TrackBlock extends PhysicsObject {
         }
         else if (this.type === 'bend') 
         {
-            const wallMode = 'box'; // box, cylinder
-
             const track = await LoaderUtils.loadGLTF('assets/track/road_bend.glb');
             track.scene.rotation.set(Math.PI, 0, Math.PI);
             track.scene.scale.setScalar(20);
@@ -91,25 +92,13 @@ export class TrackBlock extends PhysicsObject {
                 let r = 19.7;
                 let px = Math.sin(i) * r - 10;
                 let py = Math.cos(i) * r + 10;
-                
-                if (wallMode === 'box') {
-                    this.body.addShape(new Box(new Vec3(1.0, 1.0, 0.6)), new Vec3(px, 1, py), new Quaternion().setFromEuler(0, i, 0));
-                } else if (wallMode === 'cylinder') {
-                    this.body.addShape(new Cylinder(0.4, 0.4, 2.0), new Vec3(px, 1, py));
-                }
 
-                if (wallMode === 'box') {
-                    r = 19;
-                    px = Math.sin(i) * r - 10;
-                    py = Math.cos(i) * r + 10;
-                    this.body.addShape(new Box(new Vec3(1.0, 0.2, 1)), new Vec3(px, 0.1, py), new Quaternion().setFromEuler(0, i, 0));
-                }
-                else if (wallMode === 'cylinder') {
-                    r = 19;
-                    px = Math.sin(i) * r - 10;
-                    py = Math.cos(i) * r + 10;
-                    this.body.addShape(new Cylinder(1, 1, 0.2), new Vec3(px, 0.2, py));
-                }
+                this.body.addShape(new Box(new Vec3(1.0, 1.0, 0.6)), new Vec3(px, 1, py), new Quaternion().setFromEuler(0, i, 0));
+    
+                r = 19;
+                px = Math.sin(i) * r - 10;
+                py = Math.cos(i) * r + 10;
+                this.body.addShape(new Box(new Vec3(1.0, 0.2, 1)), new Vec3(px, 0.1, py), new Quaternion().setFromEuler(0, i, 0));
             }
 
             this.body.addShape(new Cylinder(0.5, 1, 2.0), new Vec3(-10, 1, 10));
