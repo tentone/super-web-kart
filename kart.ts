@@ -1,5 +1,5 @@
 import { AxesHelper, Group, Scene } from "three";
-import { Body, Box, Cylinder, Quaternion, RigidVehicle, Sphere, Vec3, World } from "cannon-es";
+import { Body, Box, Quaternion, RigidVehicle, Sphere, Vec3, World } from "cannon-es";
 import { Keyboard, Keys} from "syncinput";
 import { LoaderUtils } from "./loader-utils";
 import { PhysicsObject } from "./physics-object";
@@ -43,7 +43,7 @@ export class Kart extends PhysicsObject {
     /**
      * Maximum steering angle of the kart.
      */
-    public maxSteeringAngle: number = Math.PI / 10;
+    public maxSteeringAngle: number = Math.PI / 12;
 
     /**
      * Maximum acceleration force applied to the kart.
@@ -242,7 +242,9 @@ export class Kart extends PhysicsObject {
         this.vehicle.setWheelForce(wheelForce * this.rearWheelPower, 2);
         this.vehicle.setWheelForce(wheelForce * this.rearWheelPower, 3);
 
-
+        const speed = this.body.velocity.length();
+        console.log('Kar speed:', speed);
+        
         // Rear wheel position
         // this.mesh.children[1].position.y = this.vehicle.wheelBodies[0].position.y;
         // this.mesh.children[2].position.y = this.vehicle.wheelBodies[1].position.y;

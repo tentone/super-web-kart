@@ -96,7 +96,6 @@ export class App {
 
         uniforms[ 'sunPosition' ].value.copy( sun );
 
-
 		this.scene.add(sky);
 
         this.gameObjects.push(new Cone(new Vector3(-3, 3, 3)));
