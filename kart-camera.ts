@@ -3,6 +3,12 @@ import { World } from "world/World";
 import { GameObject } from "./game-object";
 import { Kart } from "./kart";
 
+export enum KartCameraMode {
+    FOLLOW = 0,
+
+    TOP_DOWN = 1
+}
+
 export class KartCamera extends GameObject {
     /**
      * Camera to follow the kart around.
@@ -15,27 +21,38 @@ export class KartCamera extends GameObject {
     public kart: Kart;
 
     /**
+     * Mode of the camera.
+     */
+    public mode = KartCameraMode.FOLLOW;
+
+    /**
      * Offset of the camera position relative to the kart.
      */
-    public positionOffset: Vector3 = new Vector3(0, 3, -5);
-    //public positionOffset: Vector3 = new Vector3(0, 400, -5);
+    public positionOffset: Vector3 = new Vector3();
 
     /**
      * Offset of the camera target relative to the kart.
      */
-    public targetOffset: Vector3 = new Vector3(0, 0, 10);
-    //public targetOffset: Vector3 = new Vector3(0, 0, 0);
-
+    public targetOffset: Vector3 = new Vector3();
 
     /**
      * Constructor for the kart camera.
      * 
      * @param kart - Kart to follow.
      */
-    constructor(kart: Kart) {
+    constructor(kart: Kart, mode: KartCameraMode = KartCameraMode.FOLLOW) {
         super();
      
         this.kart = kart;
+        this.mode = mode;
+
+        if (this.mode === KartCameraMode.TOP_DOWN) {
+            this.positionOffset = new Vector3(0, 300, 0);
+            this.targetOffset = new Vector3(0, 0, 5);
+        } else if (this.mode === KartCameraMode.FOLLOW) {
+            this.positionOffset = new Vector3(0, 3, -5);
+            this.targetOffset = new Vector3(0, 0, 10);
+        }
     }
 
     public async init(): Promise<void> {

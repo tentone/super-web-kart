@@ -1,28 +1,10 @@
-import { AxesHelper, Group, Scene } from "three";
-import { Body, Box, Quaternion, RigidVehicle, Sphere, Vec3, World } from "cannon-es";
-import { Keyboard, Keys} from "syncinput";
+import { AxesHelper, Group, Scene, Vector3 } from "three";
+import { Body, Box, Cylinder, Quaternion, RigidVehicle, Sphere, Vec3, World } from "cannon-es";
+
 import { LoaderUtils } from "./loader-utils";
 import { PhysicsObject } from "./physics-object";
+import { KartController, KartPlayerController } from "./kart-controller";
 
-/**
- * Kart controller object.
- */
-export interface KartController {
-    /**
-     * Get the steering value from -1 to 1.
-     */
-    getSteering(): number;
-
-    /**
-     * Get the accelerator value from 0 to 1.
-     */
-    getAccelerator(): number;
-
-    /**
-     * Get the brake value from 0 to 1.
-     */
-    getBrake(): number;
-}
 
 /**
  * Kart class, represents the player's kart.
@@ -31,9 +13,9 @@ export interface KartController {
  */
 export class Kart extends PhysicsObject {
     /**
-     * Keyboard input for the kart.
+     * Kart input for the kart.
      */
-    public keyboard: Keyboard = null;
+    public controller: KartController = null;
 
     /**
      * Vehicle constraints for the kart.
@@ -43,12 +25,17 @@ export class Kart extends PhysicsObject {
     /**
      * Maximum steering angle of the kart.
      */
-    public maxSteeringAngle: number = Math.PI / 12;
+    public maxSteeringAngle: number = Math.PI / 8;
 
     /**
      * Maximum acceleration force applied to the kart.
      */
     public maxAccForce: number = 2;
+
+    /**
+     * Maximum brake force applied to the kart.
+     */
+    public maxBrakeForce: number = 5;
 
     /**
      * Velocity damping of the kart.
@@ -58,22 +45,22 @@ export class Kart extends PhysicsObject {
     /**
      * Angular damping of the wheels
      */
-    public angularDamping: number = 0.6;
+    public angularDamping: number = 0.3;
 
     /**
      * Down force applied to the kart.
      */
-    public downForce: number = -10;
+    public downForce: number = -5.0;
 
     /**
      * Power of the front wheels.
      */
-    public frontWheelPower: number = 0.0;
+    public frontWheelPower: number = 0.2;
 
     /**
      * Power of the rear wheels.
      */
-    public rearWheelPower: number = 1.0;
+    public rearWheelPower: number = 0.8;
 
     /**
      * Weight of the wheels.
@@ -83,11 +70,12 @@ export class Kart extends PhysicsObject {
     /**
      * Weight of the kart.
      */
-    public kartWeight: number = 0.0;
-
+    public kartWeight: number = 1.0;
 
     public async init(): Promise<void> {
-        this.keyboard = new Keyboard();
+        this.controller = new KartPlayerController();
+
+        this.controller.create(this);
         
         // Load model
         const kart = await LoaderUtils.loadGLTF('assets/cars/race.glb');
@@ -116,15 +104,15 @@ export class Kart extends PhysicsObject {
         // Body of the kart
         this.body = new Body({
             type: Body.DYNAMIC,
-            mass: 0.5
+            mass: this.kartWeight
         });
 
         this.body.addShape(new Box(new Vec3(0.4, 0.1, 1.2)), new Vec3(0, 0.35, 0), new Quaternion());
         this.vehicle = new RigidVehicle({chassisBody: this.body});
         const down = new Vec3(0, -1, 0)
 
-        const wheelShape = new Sphere(0.3);
-        //const wheelShape = new Cylinder(0.3, 0.3, 0.4, 20);
+        const wheelShapeMode = 'sphere'; // 'cylinder'
+        const wheelShape = wheelShapeMode === 'sphere' ? new Sphere(0.3) : new Cylinder(0.3, 0.3, 0.4, 20);
 
         // Front left wheel
         let fl = new Body({
@@ -184,17 +172,15 @@ export class Kart extends PhysicsObject {
 
         for (const wheelBody of this.vehicle.wheelBodies) {
             wheelBody.angularDamping = this.angularDamping;
-            wheelBody.linearDamping = this.velocityDamping;
         }
 
+        this.body.linearDamping = this.velocityDamping;
         this.body.position.set(0, 3, 0);
 
         // Debug axis
         for (let i = 0; i < this.mesh.children.length; i++) {
             this.mesh.children[i].add(new AxesHelper(1));
         }
-
-        console.log('Kart: Kart model loaded', kart, this);
     }
     
     public create(scene: Scene, world: World): void {
@@ -204,64 +190,62 @@ export class Kart extends PhysicsObject {
     }
 
     public destroy(scene: Scene, world: World): void {
-        this.keyboard.destroy();
+        this.controller.destroy();
 
         scene.remove(this.mesh);
         this.vehicle.removeFromWorld(world);
     }
     
     public update(delta: number): void {
-        this.keyboard.update();
+        this.controller.update(this);
 
-        let steeringAngle = 0;
-        if (this.keyboard.keyPressed(Keys.A)) {
-            steeringAngle += this.maxSteeringAngle;
-        }
-        if (this.keyboard.keyPressed(Keys.D)) {
-            steeringAngle -= this.maxSteeringAngle;
-        }
+        let steeringAngle = this.controller.getSteering() * this.maxSteeringAngle;
+   
        
         this.vehicle.setSteeringValue(steeringAngle, 0)
         this.vehicle.setSteeringValue(steeringAngle, 1)
 
-        let wheelForce = 0;
-        if (this.keyboard.keyPressed(Keys.W)) {
-            wheelForce += this.maxAccForce;
-        }
-        if (this.keyboard.keyPressed(Keys.S)) {
-            wheelForce -= this.maxAccForce;
+        // Acceleration
+        let wheelForce = this.controller.getAccelerator() * this.maxAccForce;
+
+        // Brake
+        let brakeForce = 0;
+        if (this.controller.getBrake() > 0) {
+            const speedDirection = this.body.velocity.clone().unit();
+            const carDirection: Vector3 = this.mesh.getWorldDirection(new Vector3()).normalize();
+
+            const speed = this.body.velocity.length();
+            const direction = speedDirection.dot(carDirection as any);
+
+            if (speed > 0.2) {
+                brakeForce = -this.maxBrakeForce * Math.round(direction);
+            }
         }
 
-        if (this.keyboard.keyJustPressed(Keys.R)) {
+        // Wheel forces
+        this.vehicle.setWheelForce(wheelForce * this.rearWheelPower + brakeForce, 0);
+        this.vehicle.setWheelForce(-wheelForce * this.rearWheelPower - brakeForce, 1);
+        this.vehicle.setWheelForce(wheelForce * this.frontWheelPower, 2);
+        this.vehicle.setWheelForce(wheelForce * this.frontWheelPower, 3);
+
+        // Down force wheels
+        for (const wheelBody of this.vehicle.wheelBodies) {
+            wheelBody.force.set(0, this.downForce, 0);
+        }
+
+        // Reset kart
+        if (this.controller.reset()) {
             this.body.velocity.set(0, 0, 0);
             this.body.position.y = 5;
         }
 
-        this.vehicle.setWheelForce(wheelForce * this.frontWheelPower, 0);
-        this.vehicle.setWheelForce(wheelForce * this.frontWheelPower, 1);
-        this.vehicle.setWheelForce(wheelForce * this.rearWheelPower, 2);
-        this.vehicle.setWheelForce(wheelForce * this.rearWheelPower, 3);
-
-        const speed = this.body.velocity.length();
-        console.log('Kar speed:', speed);
-        
-        // Rear wheel position
-        // this.mesh.children[1].position.y = this.vehicle.wheelBodies[0].position.y;
-        // this.mesh.children[2].position.y = this.vehicle.wheelBodies[1].position.y;
-
-        // Steering wheel position
+        // Animate steering wheel position
         this.mesh.children[3].rotation.y = steeringAngle;
         this.mesh.children[4].rotation.y = steeringAngle;
 
         // Animate wheel rotation
-        for (let i = 0; i < 2; i++) {
-            this.mesh.children[i + 1].rotation.x += this.vehicle.getWheelSpeed(i) * 0.01;
-        }
-
-        // Apply down force to all wheels
-        for (const wheelBody of this.vehicle.wheelBodies) {
-            wheelBody.force.set(0, this.downForce, 0);
-        }
+        this.mesh.children[1].rotation.x += this.vehicle.getWheelSpeed(0) * 0.01;
+        this.mesh.children[2].rotation.x -= this.vehicle.getWheelSpeed(1) * 0.01;
 
         super.update(delta);
     }

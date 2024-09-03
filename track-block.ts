@@ -20,6 +20,9 @@ export class TrackBlock extends PhysicsObject {
      */
     public rot: number = 0;
 
+    /**
+     * Type of track block.
+     */
     public type: string = 'straight'; // straight, bend
 
     /**
@@ -57,7 +60,7 @@ export class TrackBlock extends PhysicsObject {
             this.body.addShape(new Box(new Vec3(10, 0.1, 0.5)), new Vec3(0, 0.2, 8.5));
             this.body.addShape(new Box(new Vec3(10, 0.1, 0.5)), new Vec3(0, 0.2, -8.5));
 
-            const barrier = await LoaderUtils.loadGLTF('assets/city/road_straightBarrier.glb');
+            const barrier = await LoaderUtils.loadGLTF('assets/city/road_straight_barrier.glb');
             barrier.scene.rotation.set(Math.PI, Math.PI / 2, Math.PI);
             barrier.scene.scale.setScalar(20);
             barrier.scene.position.set(-15, 0, 0);
@@ -68,6 +71,8 @@ export class TrackBlock extends PhysicsObject {
         }
         else if (this.type === 'bend') 
         {
+            const wallMode = 'box'; // box, cylinder
+
             const track = await LoaderUtils.loadGLTF('assets/city/road_bend.glb');
             track.scene.rotation.set(Math.PI, 0, Math.PI);
             track.scene.scale.setScalar(20);
@@ -76,24 +81,35 @@ export class TrackBlock extends PhysicsObject {
 
             this.body.addShape(new Box(new Vec3(10, 0.1, 10)), new Vec3(0, 0, 0));
 
-            const barrier = await LoaderUtils.loadGLTF('assets/city/road_bendBarrier.glb');
+            const barrier = await LoaderUtils.loadGLTF('assets/city/road_bend_barrier.glb');
             barrier.scene.rotation.set(Math.PI,0, Math.PI);
             barrier.scene.scale.setScalar(20);
             barrier.scene.position.set(0, 0, 15);
             this.mesh.add(barrier.scene);
        
-            for (let i = Math.PI / 2; i <= Math.PI; i += 0.05) {
-
-
+            for (let i = Math.PI / 2; i <= Math.PI; i += 0.1) {
                 let r = 19.7;
                 let px = Math.sin(i) * r - 10;
                 let py = Math.cos(i) * r + 10;
-                this.body.addShape(new Cylinder(0.4, 0.4, 2.0), new Vec3(px, 1, py));
+                
+                if (wallMode === 'box') {
+                    this.body.addShape(new Box(new Vec3(1.0, 1.0, 0.6)), new Vec3(px, 1, py), new Quaternion().setFromEuler(0, i, 0));
+                } else if (wallMode === 'cylinder') {
+                    this.body.addShape(new Cylinder(0.4, 0.4, 2.0), new Vec3(px, 1, py));
+                }
 
-                r = 19;
-                px = Math.sin(i) * r - 10;
-                py = Math.cos(i) * r + 10;
-                this.body.addShape(new Cylinder(1, 1, 0.2), new Vec3(px, 0.2, py));
+                if (wallMode === 'box') {
+                    r = 19;
+                    px = Math.sin(i) * r - 10;
+                    py = Math.cos(i) * r + 10;
+                    this.body.addShape(new Box(new Vec3(1.0, 0.2, 1)), new Vec3(px, 0.1, py), new Quaternion().setFromEuler(0, i, 0));
+                }
+                else if (wallMode === 'cylinder') {
+                    r = 19;
+                    px = Math.sin(i) * r - 10;
+                    py = Math.cos(i) * r + 10;
+                    this.body.addShape(new Cylinder(1, 1, 0.2), new Vec3(px, 0.2, py));
+                }
             }
 
             this.body.addShape(new Cylinder(0.5, 1, 2.0), new Vec3(-10, 1, 10));
@@ -101,14 +117,47 @@ export class TrackBlock extends PhysicsObject {
         }
         else if (this.type === 'curve')
         {
-            
+            const track = await LoaderUtils.loadGLTF('assets/city/road_curve.glb');
+            track.scene.rotation.set(Math.PI, 0, Math.PI);
+            track.scene.scale.setScalar(20);
+            track.scene.position.set(0, -0.1, 15);
+            this.mesh.add(track.scene);
+
+            this.body.addShape(new Box(new Vec3(20, 0.1, 20)), new Vec3(0, 0, 0));
+
+            const barrier = await LoaderUtils.loadGLTF('assets/city/road_curve_barrier.glb');
+            barrier.scene.rotation.set(Math.PI,0, Math.PI);
+            barrier.scene.scale.setScalar(20);
+            barrier.scene.position.set(0, 0, 15);
+            this.mesh.add(barrier.scene);
+
+            for (let i = Math.PI / 2; i <= Math.PI; i += 0.05) {
+
+                // Wall outside
+                let r = 39.8;
+                let px = Math.sin(i) * r -20;
+                let py = Math.cos(i) * r +20;
+                this.body.addShape(new Box(new Vec3(1.0, 1.0, 0.6)), new Vec3(px, 1, py), new Quaternion().setFromEuler(0, i, 0));
+                
+                // Curb outside
+                r = 39;
+                px = Math.sin(i) * r -20;
+                py = Math.cos(i) * r +20;
+                this.body.addShape(new Box(new Vec3(1.0, 0.2, 1.0)), new Vec3(px, 0.1, py), new Quaternion().setFromEuler(0, i, 0));
+
+                // Wall inside
+                r = 20.2;
+                px = Math.sin(i) * r - 20;
+                py = Math.cos(i) * r + 20;
+                this.body.addShape(new Box(new Vec3(0.5, 1.0, 0.6)), new Vec3(px, 1, py), new Quaternion().setFromEuler(0, i, 0));
+                
+                // Curb outside
+                r = 21;
+                px = Math.sin(i) * r -20;
+                py = Math.cos(i) * r +20;
+                this.body.addShape(new Box(new Vec3(1.0, 0.2, 1.0)), new Vec3(px, 0.1, py), new Quaternion().setFromEuler(0, i, 0));
+            }
         }
-
-
-
-
-         // const shape = new Cylinder(0.1, 0.3, 0.6, 8);
-        // this.body.addShape(shape, new Vec3(0, 0.3, 0), new Quaternion());
 
         if (this.pos) {
             this.mesh.position.copy(this.pos);
