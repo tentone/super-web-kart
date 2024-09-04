@@ -42,6 +42,43 @@ export interface KartController {
 }
 
 /**
+ * Kart AI controller.
+ */
+export class KartAIController implements KartController {
+    /**
+     * Kart object.
+     */
+    public kart: Kart;
+
+    public create(kart: Kart): void {
+        this.kart = kart;
+    }
+
+    public destroy(): void {}
+
+    public update(kart: Kart): void {}
+
+    public getSteering(): number {
+        // TODO
+
+        return 0.0;
+    }
+
+    public getAccelerator(): number {
+        return 1.0;
+    }
+
+    public getBrake(): number {
+        return 0.0;
+    }
+
+    public reset(): boolean {
+        return false;
+    }
+}
+    
+
+/**
  * Kart player controller.
  */
 export class KartPlayerController {
