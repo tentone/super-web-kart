@@ -42,7 +42,7 @@ export interface KartController {
 }
 
 /**
- * Kart AI controller.
+ * Kart AI controller
  */
 export class KartAIController implements KartController {
     /**
