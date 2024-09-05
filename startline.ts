@@ -1,12 +1,13 @@
-import { AxesHelper, Vector3 } from "three";
-import { Body, Box as BoxShape, Quaternion, Vec3 } from "cannon-es";
+import { AxesHelper, Mesh, Scene, Vector3 } from "three";
 import { LoaderUtils } from "./loader-utils";
-import { PhysicsObject } from "./physics-object";
+import { GameObject } from "./game-object";
+import { World } from "world/World";
 
 /**
- * Box object.
+ * Startline object
  */
-export class Box extends PhysicsObject {
+export class Startline extends GameObject {
+
     /**
      * Initial position.
      */
@@ -17,13 +18,22 @@ export class Box extends PhysicsObject {
      */
      public rot: number = 0;
 
+    /**
+     * Mesh.    
+     */
+    public mesh: Mesh;
+
+    /**
+     * Constructor.
+     * @param pos - Initial position.
+     * @param rot - Rotation.
+     */
     public constructor(pos: Vector3 = null, rot: number = 0) {
         super();
         
         this.pos = pos;
         this.rot = rot;
     }
-
 
     public async init(): Promise<void> {
         const model = await LoaderUtils.loadGLTF('assets/track/overhead_lights.glb');
@@ -33,18 +43,15 @@ export class Box extends PhysicsObject {
             obj.castShadow = true;
             obj.receiveShadow = true;
         });
-
-        const shape = new BoxShape(new Vec3(0.35, 0.35, 0.35));
-
-        this.body = new Body({
-            type: Body.STATIC,
-        });
-        // this.body.addShape(shape, new Vec3(0, 0.35, 0), new Quaternion());
-
-        if (this.pos) {
-            this.body.position.copy(this.pos as any);
-        }
-    
+        
         this.mesh.add(new AxesHelper(1));
+    }
+
+    public create(scene: Scene, world: World): void {
+        scene.add(this.mesh);
+    }
+
+    public destroy(scene: Scene, world: World): void {
+        scene.remove(this.mesh);
     }
 }
