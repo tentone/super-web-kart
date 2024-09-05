@@ -115,7 +115,7 @@ export class App {
 
         this.gameObjects.push(new Speedometer(kart));
 
-        createTrackB(this.gameObjects);
+        createTrackB(this.gameObjects, this.scene);
 
         // Camera
         this.camera = new KartCamera(kart, KartCameraMode.FOLLOW);

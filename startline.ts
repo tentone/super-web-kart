@@ -1,4 +1,4 @@
-import { AxesHelper, Mesh, Scene, Vector3 } from "three";
+import { AxesHelper, Group, Mesh, Scene, Vector3 } from "three";
 import { LoaderUtils } from "./loader-utils";
 import { GameObject } from "./game-object";
 import { World } from "world/World";
@@ -21,7 +21,7 @@ export class Startline extends GameObject {
     /**
      * Mesh.    
      */
-    public mesh: Mesh;
+    public mesh: Group;
 
     /**
      * Constructor.
@@ -37,8 +37,12 @@ export class Startline extends GameObject {
 
     public async init(): Promise<void> {
         const model = await LoaderUtils.loadGLTF('assets/track/overhead_lights.glb');
-        model.scene.rotation.set(Math.PI, 0, Math.PI);
-        this.mesh = model.scene;
+        model.scene.rotation.set(Math.PI, this.rot, Math.PI);
+        model.scene.scale.setScalar(20);
+        model.scene.position.set(0, 0, -3);
+
+        this.mesh = new Group();
+        this.mesh.add(model.scene);
         this.mesh.traverse(function(obj) {
             obj.castShadow = true;
             obj.receiveShadow = true;

@@ -3,6 +3,7 @@ import { Cone } from "./cone";
 import { GameObject } from "./game-object";
 import { TrackBlock } from "./track-block";
 import { Box } from "./box";
+import { Startline } from "./startline";
 
 /**
  * Create the race track
@@ -10,6 +11,8 @@ import { Box } from "./box";
  * @param gameObjects - Array of game objects, to which the track will be added.
  */
 export function createTrackB(game: GameObject[], scene: Scene) {
+    game.push(new Startline(new Vector3(0, 0, 0), -Math.PI / 2));
+
     // Track
     game.push(new TrackBlock(new Vector3(0, 0, 0), 0, 'straight'));
     game.push(new TrackBlock(new Vector3(20, 0, 0), 0, 'straight'));
