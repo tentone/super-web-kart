@@ -9,6 +9,9 @@ import { Sky } from 'three/examples/jsm/objects/Sky';
 import { Speedometer } from './speedometer';
 import { createTrackB } from './track';
 
+/**
+ * Main application class.
+ */
 export class App {
     /**
      * Canvas to draw the game on.
@@ -112,7 +115,6 @@ export class App {
         const kart = new Kart()
         this.gameObjects.push(kart);
         this.gameObjects.push(new Ground());
-
         this.gameObjects.push(new Speedometer(kart));
 
         createTrackB(this.gameObjects, this.scene);
