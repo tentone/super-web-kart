@@ -167,7 +167,7 @@ export class App {
         this.physicsDebugger.update();
 
         for (let i = 0; i < this.gameObjects.length; i++) {
-            this.gameObjects[i].update(delta);
+            this.gameObjects[i].update(delta, this.scene, this.world, this.gameObjects);
         }
     }
 

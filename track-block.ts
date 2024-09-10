@@ -168,7 +168,7 @@ export class TrackBlock extends PhysicsObject {
         this.mesh.add(axes);
     }
 
-    public update(delta: number): void {}
+    public update(delta: number, gameObjects: GameObject[]): void {}
 
     public render(delta: number): void {}
 }

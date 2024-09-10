@@ -35,7 +35,7 @@ export abstract class PhysicsObject extends GameObject {
         scene.remove(this.mesh);
     }
         
-    public update(delta: number): void {
+    public update(delta: number, scene: Scene, world: World, gameObjects: GameObject[]): void {
         if (this.body.type === Body.DYNAMIC || this.body.type === Body.KINEMATIC) {
             this.mesh.position.copy(this.body.position);
             this.mesh.quaternion.copy(this.body.quaternion);

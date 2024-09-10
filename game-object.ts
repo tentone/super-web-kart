@@ -30,8 +30,9 @@ export abstract class GameObject {
      * Update the game object.
      * 
      * @param delta - Time since last update.
+     * @param gameObjects - All game objects.
      */
-    public update(delta: number): void {};
+    public update(delta: number, scene: Scene, world: World, gameObjects: GameObject[]): void {};
 
     /**
      * Resize the game object.

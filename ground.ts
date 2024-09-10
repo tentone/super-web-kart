@@ -1,6 +1,7 @@
 import { Matrix4, Mesh, MeshPhongMaterial, PlaneGeometry, Scene } from "three";
-import { Body, Plane } from "cannon-es";
+import { Body, Plane, World } from "cannon-es";
 import { PhysicsObject } from "./physics-object";
+import { GameObject } from "./game-object";
 
 /**
  * Ground class, represents the ground object in the game.
@@ -27,7 +28,7 @@ export class Ground extends PhysicsObject {
         this.mesh.position.set(0, 0, 0);
     }
 
-    public update(delta: number): void {}
+    public update(delta: number, scene: Scene, world: World, gameObjects: GameObject[]): void {}
 
     public render(delta: number): void {}
 }

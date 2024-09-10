@@ -4,6 +4,7 @@ import { Body, Box, Cylinder, Quaternion, RigidVehicle, Sphere, Vec3, World } fr
 import { LoaderUtils } from "./loader-utils";
 import { PhysicsObject } from "./physics-object";
 import { KartController, KartPlayerController } from "./kart-controller";
+import { GameObject } from "./game-object";
 
 
 /**
@@ -86,9 +87,6 @@ export class Kart extends PhysicsObject {
 
 
     public async init(): Promise<void> {
-
-        this.controller.create(this);
-        
         // Load model
         const kart = await LoaderUtils.loadGLTF('assets/cars/race.glb');
         kart.scene.rotation.set(Math.PI, 0, Math.PI);
@@ -203,6 +201,8 @@ export class Kart extends PhysicsObject {
         for (let i = 0; i < this.mesh.children.length; i++) {
             this.mesh.children[i].add(new AxesHelper(1));
         }
+        
+        this.controller.create(this);
     }
     
     public create(scene: Scene, world: World): void {
@@ -218,8 +218,8 @@ export class Kart extends PhysicsObject {
         this.vehicle.removeFromWorld(world);
     }
     
-    public update(delta: number): void {
-        this.controller.update(this);
+    public update(delta: number, scene: Scene, world: World, gameObjects: GameObject[]): void {
+        this.controller.update(this, scene, world, gameObjects);
 
         let steeringAngle = this.controller.getSteering() * this.maxSteeringAngle;
    
@@ -269,6 +269,6 @@ export class Kart extends PhysicsObject {
         this.mesh.children[1].rotation.x += this.vehicle.getWheelSpeed(0) * 0.01;
         this.mesh.children[2].rotation.x -= this.vehicle.getWheelSpeed(1) * 0.01;
 
-        super.update(delta);
+        super.update(delta, scene, world, gameObjects);
     }
 }
