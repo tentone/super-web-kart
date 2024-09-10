@@ -163,7 +163,9 @@ export class TrackBlock extends PhysicsObject {
             obj.receiveShadow = true;
         });
 
-        this.mesh.add(new AxesHelper(10));
+        const axes = new AxesHelper(10);
+        axes.position.set(0, 0.15, 0);
+        this.mesh.add(axes);
     }
 
     public update(delta: number): void {}

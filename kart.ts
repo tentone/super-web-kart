@@ -77,15 +77,15 @@ export class Kart extends PhysicsObject {
      */
     public pos: Vector3;
 
-    public constructor(pos: Vector3 = new Vector3(0, 1, 0)) {
+    public constructor(pos: Vector3 = new Vector3(0, 1, 0), controller: KartController = new KartPlayerController()) {
         super();
         
         this.pos = pos;
+        this.controller = controller;
     }
 
 
     public async init(): Promise<void> {
-        this.controller = new KartPlayerController();
 
         this.controller.create(this);
         
@@ -94,10 +94,13 @@ export class Kart extends PhysicsObject {
         kart.scene.rotation.set(Math.PI, 0, Math.PI);
         kart.scene.position.set(0, 0.5, 0);
 
+
         this.mesh = new Group();
 
         // Body
         const body = kart.scene.children[0];
+        
+        console.log(body);
         this.mesh.add(body);
         
         // Wheels

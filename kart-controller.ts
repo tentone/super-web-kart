@@ -76,7 +76,6 @@ export class KartAIController implements KartController {
         return false;
     }
 }
-    
 
 /**
  * Kart player controller.

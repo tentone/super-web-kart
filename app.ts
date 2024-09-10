@@ -8,6 +8,7 @@ import { KartCamera, KartCameraMode } from './kart-camera';
 import { Sky } from 'three/examples/jsm/objects/Sky';
 import { Speedometer } from './speedometer';
 import { createTrackB } from './track';
+import { KartAIController, KartPlayerController } from './kart-controller';
 
 /**
  * Main application class.
@@ -112,8 +113,13 @@ export class App {
 
 		this.scene.add(sky);
 
-        const kart = new Kart()
+        const kart = new Kart(new Vector3(0, 1, -2), new KartPlayerController());
         this.gameObjects.push(kart);
+
+        const kart2 = new Kart(new Vector3(0, 1, 2), new KartAIController());
+        this.gameObjects.push(kart2);
+
+
         this.gameObjects.push(new Ground());
         this.gameObjects.push(new Speedometer(kart));
 

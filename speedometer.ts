@@ -34,8 +34,10 @@ export class Speedometer extends GameObject {
   public update(delta: number): void {
     const speed = this.kart.body.velocity.length();
     const msToKph = 3.6;
+    const speedKm = Math.round(speed * msToKph * 10) / 10;
 
-    this.element.innerHTML = Math.round(speed * msToKph * 10) / 10 + ' km/h';
+    this.element.innerHTML = speedKm + ' km/h';
+    this.element.style.color = speedKm > 100 ? 'red' : speedKm > 80 ? 'orange' : speedKm > 50 ? 'yellow' : 'white';
   }
 
 }
