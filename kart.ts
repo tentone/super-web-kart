@@ -1,10 +1,10 @@
 import { AxesHelper, Group, Scene, Vector3 } from "three";
 import { Body, Box, Cylinder, Quaternion, RigidVehicle, Sphere, Vec3, World } from "cannon-es";
-
 import { LoaderUtils } from "./loader-utils";
 import { PhysicsObject } from "./physics-object";
-import { KartController, KartPlayerController } from "./kart-controller";
+import { KartController } from "./kart-controller";
 import { GameObject } from "./game-object";
+import { KartPlayerController } from "./kart-player-controller";
 
 
 /**

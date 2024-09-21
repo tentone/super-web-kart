@@ -8,7 +8,8 @@ import { KartCamera, KartCameraMode } from './kart-camera';
 import { Sky } from 'three/examples/jsm/objects/Sky';
 import { Speedometer } from './speedometer';
 import { createTrackB } from './track';
-import { KartAIController, KartPlayerController } from './kart-controller';
+import { KartAIController } from './kart-ai-controller';
+import { KartPlayerController } from './kart-player-controller';
 
 /**
  * Main application class.
