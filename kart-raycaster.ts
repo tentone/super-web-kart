@@ -10,7 +10,7 @@ export class KartRaycaster {
     /**
      * Number of rays.
      */ 
-    public rays: number = 10;
+    public rays: number = 5;
 
     /**
      * Raycaster debug lines.
@@ -27,12 +27,33 @@ export class KartRaycaster {
      */
     public rayAngle: number = Math.PI / this.rays;
 
-    public constructor(kart: Kart) {
+    /**
+     * Ray start angle.
+     */
+    public rayStart: number = Math.PI + this.rayAngle / 2;
+
+    /**
+     * Ray offset relative to the kart.
+     */
+    public rayOffset: Vector3 = new Vector3(0, 0.3, 0);
+
+    /**
+     * Ignore ray intersections with objects smaller than this size.
+     */
+    public ignoreDistance: number = 2;
+
+    /**
+     * Constructor.
+     * 
+     * @param kart 
+     * @param scene 
+     */
+    public constructor(kart: Kart, scene: Scene) {
         // Raycaster debug lines
         for (let i = 0; i < this.rays; i++) {
-            const angle = this.rayAngle * i;
+            const angle = this.rayAngle * i + this.rayStart;
 
-            const rayDirection = new Vector3(Math.cos(angle), 0, Math.sin(angle));
+            const rayDirection = new Vector3(Math.cos(angle), 0, -Math.sin(angle));
             rayDirection.normalize();
             rayDirection.multiplyScalar(this.rayDistance);
 
@@ -47,55 +68,60 @@ export class KartRaycaster {
             points.push(rayOrigin);
             points.push(rayEnd);
             
-            const geometry = new BufferGeometry().setFromPoints( points );
+            const geometry = new BufferGeometry().setFromPoints(points);
             
-            const line = new Line( geometry, material );
+            const line = new Line(geometry, material);
             this.rayDebug.push(line);
             kart.mesh.add(line);
         }
     }
     
-    public update(kart: Kart,scene: Scene): void {
+    public update(kart: Kart, scene: Scene): void {
         for (let i = 0; i < this.rays; i++) {
-            const angle = this.rayAngle * i;
+            const angle = this.rayAngle * i + this.rayStart;
 
             const kartDirection = new Quaternion();
             kart.mesh.getWorldQuaternion(kartDirection);
 
             const rayOrigin = kart.mesh.position.clone();
+            rayOrigin.add(this.rayOffset);
 
             const rayDirection = new Vector3(Math.cos(angle), 0, -Math.sin(angle));
             rayDirection.applyQuaternion(kartDirection);
             rayDirection.normalize();
 
             this.raycaster.set(rayOrigin, rayDirection);
-            
+            this.raycaster.far = this.rayDistance;
+            this.raycaster.near = this.ignoreDistance;
+
             const intersections = this.raycaster.intersectObjects(scene.children, true);
-
-            if (intersections.length > 0) {
-                let intersection: Intersection = null;
-                for (const it of intersections) {
-                    if(it.object instanceof Mesh) {
-                        intersection = it;
-                        break;
-                    }
+     
+            let intersection: Intersection = null;
+            for (const it of intersections) {
+                if(it.object instanceof Mesh && it.distance > this.ignoreDistance) {
+                    intersection = it;
+                    break;
                 }
+            }
 
-                if(intersection) {
-                    const distance = intersection.distance;
-                    if (distance < 2) {
-                        // Red
-                        // @ts-ignore
-                        this.rayDebug[i].material.color.set(0xff0000);
-                    } else if (distance < 5) {
-                        // Yellow
-                        // @ts-ignore
-                        this.rayDebug[i].material.color.set(0xffff00);
-                    } else {
-                        // @ts-ignore
-                        this.rayDebug[i].material.color.set(0x00ff00);
-                    }
+            if(intersection) {
+                const distance = intersection.distance;
+                if (distance < 4) {
+                    // Red
+                    // @ts-ignore
+                    this.rayDebug[i].material.color.set(0xff0000);
+                } else if (distance < 8) {
+                    // Orange
+                    // @ts-ignore
+                    this.rayDebug[i].material.color.set(0xffaa00);
+                } else if (distance < 10) {
+                    // Yellow
+                    // @ts-ignore
+                    this.rayDebug[i].material.color.set(0xffff00);
                 }
+            } else {
+                // @ts-ignore
+                this.rayDebug[i].material.color.set(0x00ff00);
             }
         }
     }

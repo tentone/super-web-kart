@@ -5,6 +5,7 @@ import { PhysicsObject } from "./physics-object";
 import { KartController } from "./kart-controller";
 import { GameObject } from "./game-object";
 import { KartPlayerController } from "./kart-player-controller";
+import { KartRaycaster } from "./kart-raycaster";
 
 
 /**
@@ -78,6 +79,17 @@ export class Kart extends PhysicsObject {
      */
     public pos: Vector3;
 
+    /**
+     * Kart raycaster.
+     */
+    public raycaster: KartRaycaster;
+
+    /**
+     * Constructor.
+     * 
+     * @param pos - Initial position of the kart.
+     * @param controller - Kart controller.
+     */
     public constructor(pos: Vector3 = new Vector3(0, 1, 0), controller: KartController = new KartPlayerController()) {
         super();
         
@@ -203,11 +215,13 @@ export class Kart extends PhysicsObject {
         }
         
         this.controller.create(this);
+        
     }
     
     public create(scene: Scene, world: World): void {
         scene.add(this.mesh);
         this.vehicle.addToWorld(world);
+        this.raycaster = new KartRaycaster(this, scene);
 
     }
 
@@ -219,6 +233,8 @@ export class Kart extends PhysicsObject {
     }
     
     public update(delta: number, scene: Scene, world: World, gameObjects: GameObject[]): void {
+        this.raycaster.update(this, scene);
+
         this.controller.update(this, scene, world, gameObjects);
 
         let steeringAngle = this.controller.getSteering() * this.maxSteeringAngle;
