@@ -10,7 +10,7 @@ export interface KartController {
     /**
      * Create the kart controller
      */
-    create(kart: Kart): void;
+    create(kart: Kart, scene: Scene): void;
 
     /**
      * Destroy the kart controller.

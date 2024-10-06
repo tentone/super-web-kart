@@ -10,7 +10,7 @@ export class KartRaycaster {
     /**
      * Number of rays.
      */ 
-    public rays: number = 5;
+    public rayCount: number = 5;
 
     /**
      * Raycaster debug lines.
@@ -20,12 +20,12 @@ export class KartRaycaster {
     /**
      * Ray distance (distance that the kart can see).
      */
-    public rayDistance: number = 10;
+    public rayDistance: number = 30;
 
     /**
      * Ray angle (angle between each ray).
      */
-    public rayAngle: number = Math.PI / this.rays;
+    public rayAngle: number = Math.PI / this.rayCount;
 
     /**
      * Ray start angle.
@@ -43,6 +43,11 @@ export class KartRaycaster {
     public ignoreDistance: number = 2;
 
     /**
+     * The distance of the rays measured from the kart.
+     */
+    public rays: number[] = [];
+
+    /**
      * Constructor.
      * 
      * @param kart 
@@ -50,7 +55,7 @@ export class KartRaycaster {
      */
     public constructor(kart: Kart, scene: Scene) {
         // Raycaster debug lines
-        for (let i = 0; i < this.rays; i++) {
+        for (let i = 0; i < this.rayCount; i++) {
             const angle = this.rayAngle * i + this.rayStart;
 
             const rayDirection = new Vector3(Math.cos(angle), 0, -Math.sin(angle));
@@ -77,7 +82,7 @@ export class KartRaycaster {
     }
     
     public update(kart: Kart, scene: Scene): void {
-        for (let i = 0; i < this.rays; i++) {
+        for (let i = 0; i < this.rayCount; i++) {
             const angle = this.rayAngle * i + this.rayStart;
 
             const kartDirection = new Quaternion();
@@ -103,6 +108,8 @@ export class KartRaycaster {
                     break;
                 }
             }
+
+            this.rays[i] = intersection ? intersection.distance : this.rayDistance;
 
             if(intersection) {
                 const distance = intersection.distance;

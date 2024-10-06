@@ -5,7 +5,6 @@ import { PhysicsObject } from "./physics-object";
 import { KartController } from "./kart-controller";
 import { GameObject } from "./game-object";
 import { KartPlayerController } from "./kart-player-controller";
-import { KartRaycaster } from "./kart-raycaster";
 
 
 /**
@@ -79,10 +78,6 @@ export class Kart extends PhysicsObject {
      */
     public pos: Vector3;
 
-    /**
-     * Kart raycaster.
-     */
-    public raycaster: KartRaycaster;
 
     /**
      * Constructor.
@@ -109,8 +104,6 @@ export class Kart extends PhysicsObject {
 
         // Body
         const body = kart.scene.children[0];
-        
-        console.log(body);
         this.mesh.add(body);
         
         // Wheels
@@ -213,27 +206,21 @@ export class Kart extends PhysicsObject {
         for (let i = 0; i < this.mesh.children.length; i++) {
             this.mesh.children[i].add(new AxesHelper(1));
         }
-        
-        this.controller.create(this);
-        
     }
     
     public create(scene: Scene, world: World): void {
         scene.add(this.mesh);
         this.vehicle.addToWorld(world);
-        this.raycaster = new KartRaycaster(this, scene);
-
+        this.controller.create(this, scene);
     }
 
     public destroy(scene: Scene, world: World): void {
         this.controller.destroy();
-
         scene.remove(this.mesh);
         this.vehicle.removeFromWorld(world);
     }
     
     public update(delta: number, scene: Scene, world: World, gameObjects: GameObject[]): void {
-        this.raycaster.update(this, scene);
 
         this.controller.update(this, scene, world, gameObjects);
 
