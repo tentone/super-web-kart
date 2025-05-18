@@ -12,9 +12,11 @@ import { KartAIController } from './kart-ai-controller';
 import { KartPlayerController } from './kart-player-controller';
 
 /**
- * Main application class.
+ * Game lifecycle class.
+ * 
+ * Handles the full game logic, including rendering, physics, and game objects.
  */
-export class App {
+export class Game {
     /**
      * Canvas to draw the game on.
      */
@@ -59,7 +61,13 @@ export class App {
         this.canvas = canvas;
     }
 
-    public async init() {
+    /**
+     * Initialize the game.
+     * 
+     * @param track - Track file to be used.
+     * @param ai - Number of ai oponents.
+     */
+    public async init(track: string, ai: number): Promise<void> {
         // Create the renderer
         this.renderer = new WebGLRenderer( {canvas: this.canvas, antialias: true } );
         this.renderer.setPixelRatio( window.devicePixelRatio );
@@ -114,17 +122,19 @@ export class App {
 
 		this.scene.add(sky);
 
-        const kart = new Kart(new Vector3(0, 1, -2), new KartPlayerController());
+        createTrackB(this.gameObjects, this.scene);
+
+        const kart = new Kart(new Vector3(0, 1, 2), new KartPlayerController());
         this.gameObjects.push(kart);
-
-        const kart2 = new Kart(new Vector3(0, 1, 2), new KartAIController());
-        this.gameObjects.push(kart2);
-
+        
+        for (let i = 0; i < ai; i++) {
+            const oponnent = new Kart(new Vector3(-i*5, 1, 2 * Math.sin(i * Math.PI)), new KartAIController());
+            this.gameObjects.push(oponnent);
+        }
 
         this.gameObjects.push(new Ground());
         this.gameObjects.push(new Speedometer(kart));
 
-        createTrackB(this.gameObjects, this.scene);
 
         // Camera
         this.camera = new KartCamera(kart, KartCameraMode.FOLLOW);

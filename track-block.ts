@@ -1,12 +1,13 @@
-import { AxesHelper, Group, Vector3 } from "three";
-import { Body, Box, Cylinder, Quaternion, Vec3 } from "cannon-es";
+import { AxesHelper, Group, Scene, Vector3 } from "three";
+import { Body, Box, Cylinder, Quaternion, Vec3, World } from "cannon-es";
 import { PhysicsObject } from "./physics-object";
 import { LoaderUtils } from "./loader-utils";
+import { GameObject } from "./game-object";
 
-export enum TrackBlockType {
-    STRAIGHT = 'straight',
-    BEND = 'bend',
-    CURVE = 'curve',
+export const TrackBlockType = {
+    STRAIGHT: 'straight',
+    BEND: 'bend',
+    CURVE: 'curve',
 }
 
 /**
@@ -26,7 +27,7 @@ export class TrackBlock extends PhysicsObject {
     /**
      * Type of track block.
      */
-    public type: string = 'straight'; // straight, bend
+    public type: string = TrackBlockType.STRAIGHT;
 
     /**
      * Constructor for the track block.
@@ -34,7 +35,7 @@ export class TrackBlock extends PhysicsObject {
      * @param pos - Initial position.
      * @param rot - Rotation of the track block.
      */
-    public constructor(pos: Vector3 = null, rot: number = 0, type: string = 'straight') {
+    public constructor(pos: Vector3 = null, rot: number = 0, type: string = TrackBlockType.STRAIGHT) {
         super();
         
         this.pos = pos;
@@ -168,7 +169,16 @@ export class TrackBlock extends PhysicsObject {
         this.mesh.add(axes);
     }
 
-    public update(delta: number, gameObjects: GameObject[]): void {}
+    public update(delta: number, scene: Scene, world: World, gameObjects: GameObject[]): void {}
 
     public render(delta: number): void {}
+
+    public toJSON(): any {
+        return {
+            obj: 'TrackBlock',
+            pos: this.pos,
+            rot: this.rot,
+            type: this.type,
+        }
+    }
 }

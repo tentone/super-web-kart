@@ -18,7 +18,6 @@ export class Box extends PhysicsObject {
         this.pos = pos || null;
     }
 
-
     public async init(): Promise<void> {
         const model = await LoaderUtils.loadGLTF('assets/cars/box.glb');
         model.scene.rotation.set(Math.PI, 0, Math.PI);

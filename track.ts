@@ -13,6 +13,10 @@ import { Startline } from "./startline";
 export function createTrackB(game: GameObject[], scene: Scene) {
     game.push(new Startline(new Vector3(0, 0, 0), -Math.PI / 2));
 
+    game.push(new Cone(new Vector3(15, 3, 0)));
+    game.push(new Cone(new Vector3(50, 3, 0)));
+    game.push(new Cone(new Vector3(25, 3, 0)));
+
     // Track
     game.push(new TrackBlock(new Vector3(0, 0, 0), 0, 'straight'));
     game.push(new TrackBlock(new Vector3(20, 0, 0), 0, 'straight'));

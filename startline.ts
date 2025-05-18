@@ -58,4 +58,5 @@ export class Startline extends GameObject {
     public destroy(scene: Scene, world: World): void {
         scene.remove(this.mesh);
     }
+    
 }

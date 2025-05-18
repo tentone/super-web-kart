@@ -1,10 +1,8 @@
-import {App} from './app';
-
+import {Game} from './game';
 
 const canvas: HTMLCanvasElement = document.getElementById('canvas') as HTMLCanvasElement;
-const app = new App(canvas);
-
-await app.init();
+const app = new Game(canvas);
+await app.init("", 10);
 await app.start();
 
 window.addEventListener('resize', () => {
