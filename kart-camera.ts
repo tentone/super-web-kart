@@ -47,7 +47,7 @@ export class KartCamera extends GameObject {
         this.mode = mode;
 
         if (this.mode === KartCameraMode.TOP_DOWN) {
-            this.positionOffset = new Vector3(0, 300, 0);
+            this.positionOffset = new Vector3(0, 20, 0);
             this.targetOffset = new Vector3(0, 0, 5);
         } else if (this.mode === KartCameraMode.FOLLOW) {
             this.positionOffset = new Vector3(0, 3, -5);

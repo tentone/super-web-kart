@@ -5,6 +5,7 @@ import { PhysicsObject } from "./physics-object";
 import { KartController } from "./kart-controller";
 import { GameObject } from "./game-object";
 import { KartPlayerController } from "./kart-player-controller";
+import { KartRaceStatus } from "./race-controller";
 
 
 /**
@@ -17,6 +18,11 @@ export class Kart extends PhysicsObject {
      * Kart input for the kart.
      */
     public controller: KartController = null;
+
+    /**
+     * Control the status of the kart in the game.
+     */    
+    public raceStatus: KartRaceStatus = null;
 
     /**
      * Vehicle constraints for the kart.
@@ -90,6 +96,8 @@ export class Kart extends PhysicsObject {
         
         this.pos = pos;
         this.controller = controller;
+
+        this.raceStatus = new KartRaceStatus(this);
     }
 
 

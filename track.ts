@@ -4,6 +4,7 @@ import { GameObject } from "./game-object";
 import { TrackBlock } from "./track-block";
 import { Box } from "./box";
 import { Startline } from "./startline";
+import { Tree } from "./tree";
 
 /**
  * Create the race track
@@ -16,6 +17,8 @@ export function createTrackB(game: GameObject[], scene: Scene) {
     game.push(new Cone(new Vector3(15, 3, 0)));
     game.push(new Cone(new Vector3(50, 3, 0)));
     game.push(new Cone(new Vector3(25, 3, 0)));
+
+    game.push(new Tree(new Vector3(5, 0, 0)));
 
     // Track
     game.push(new TrackBlock(new Vector3(0, 0, 0), 0, 'straight'));
@@ -70,6 +73,9 @@ export function createTrackA(game: GameObject[], scene: Scene) {
     game.push(new Cone(new Vector3(20, 3, 0)));
     game.push(new Cone(new Vector3(25, 3, 0)));
     game.push(new Box(new Vector3(3, 5, 3)));
+
+
+
 
     // Track
     game.push(new TrackBlock(new Vector3(0, 0, 0), 0, 'straight'));

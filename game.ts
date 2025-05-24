@@ -126,11 +126,12 @@ export class Game {
 
         const kart = new Kart(new Vector3(0, 1, 2), new KartPlayerController());
         this.gameObjects.push(kart);
-        
-        for (let i = 0; i < ai; i++) {
-            const oponnent = new Kart(new Vector3(-i*5, 1, 2 * Math.sin(i * Math.PI)), new KartAIController());
-            this.gameObjects.push(oponnent);
-        }
+    
+        // Add AI karts
+        // for (let i = 0; i < ai; i++) {
+        //     const oponnent = new Kart(new Vector3(-i*5, 1, 2 * Math.sin(i * Math.PI)), new KartAIController());
+        //     this.gameObjects.push(oponnent);
+        // }
 
         this.gameObjects.push(new Ground());
         this.gameObjects.push(new Speedometer(kart));
