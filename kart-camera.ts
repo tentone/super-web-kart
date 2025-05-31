@@ -4,8 +4,14 @@ import { GameObject } from "./game-object";
 import { Kart } from "./kart";
 
 export enum KartCameraMode {
+    /**
+     * Camera follows the kart from behind.
+     */
     FOLLOW = 0,
 
+    /**
+     * Camera is positioned above the kart, looking down.
+     */
     TOP_DOWN = 1
 }
 
