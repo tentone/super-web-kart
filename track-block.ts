@@ -52,7 +52,7 @@ export class TrackBlock extends PhysicsObject {
             type: Body.STATIC,
         });
 
-        if (this.type === 'straight')
+        if (this.type === TrackBlockType.STRAIGHT)
         {
             const track = await LoaderUtils.loadGLTF('assets/track/road_straight.glb');
             track.scene.rotation.set(Math.PI, 0, Math.PI);
@@ -73,7 +73,7 @@ export class TrackBlock extends PhysicsObject {
             this.body.addShape(new Box(new Vec3(10, 1, 0.5)), new Vec3(0, 1, 9.5));
             this.body.addShape(new Box(new Vec3(10, 1, 0.5)), new Vec3(0, 1, -9.5));
         }
-        else if (this.type === 'bend') 
+        else if (this.type === TrackBlockType.BEND) 
         {
             const track = await LoaderUtils.loadGLTF('assets/track/road_bend.glb');
             track.scene.rotation.set(Math.PI, 0, Math.PI);
@@ -105,7 +105,7 @@ export class TrackBlock extends PhysicsObject {
             this.body.addShape(new Cylinder(0.5, 1, 2.0), new Vec3(-10, 1, 10));
             this.body.addShape(new Cylinder(2, 2, 0.2), new Vec3(-10, 0.2, 10));
         }
-        else if (this.type === 'curve')
+        else if (this.type === TrackBlockType.CURVE)
         {
             const track = await LoaderUtils.loadGLTF('assets/track/road_curve.glb');
             track.scene.rotation.set(Math.PI, 0, Math.PI);

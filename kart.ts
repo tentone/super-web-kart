@@ -5,7 +5,7 @@ import { PhysicsObject } from "./physics-object";
 import { KartController } from "./kart-controller";
 import { GameObject } from "./game-object";
 import { KartPlayerController } from "./kart-player-controller";
-import { KartRaceStatus } from "./race-controller";
+import { KartRaceStatus } from "./kart-race-status";
 
 
 /**

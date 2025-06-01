@@ -67,7 +67,7 @@ export class Game {
      * @param track - Track file to be used.
      * @param ai - Number of ai oponents.
      */
-    public async init(track: string, ai: number): Promise<void> {
+    public async init(track: string, ai: number = 5): Promise<void> {
         // Create the renderer
         this.renderer = new WebGLRenderer( {canvas: this.canvas, antialias: true } );
         this.renderer.setPixelRatio( window.devicePixelRatio );
@@ -128,14 +128,15 @@ export class Game {
         this.gameObjects.push(kart);
     
         // Add AI karts
-        // for (let i = 0; i < ai; i++) {
-        //     const oponnent = new Kart(new Vector3(-i*5, 1, 2 * Math.sin(i * Math.PI)), new KartAIController());
-        //     this.gameObjects.push(oponnent);
-        // }
+        for (let i = 0; i < ai; i++) {
+            const oponnent = new Kart(new Vector3(-i*5, 1, 2 * Math.sin(i * Math.PI)), new KartAIController());
+            this.gameObjects.push(oponnent);
+        }
 
         this.gameObjects.push(new Ground());
         this.gameObjects.push(new Speedometer(kart));
 
+        
 
         // Camera
         this.camera = new KartCamera(kart, KartCameraMode.FOLLOW);

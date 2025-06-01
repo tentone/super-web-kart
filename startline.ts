@@ -1,4 +1,4 @@
-import { AxesHelper, Group, Mesh, Scene, Vector3 } from "three";
+import { AxesHelper, Group, Scene, Vector3 } from "three";
 import { LoaderUtils } from "./loader-utils";
 import { GameObject } from "./game-object";
 import { World } from "world/World";

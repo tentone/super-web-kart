@@ -5,7 +5,6 @@ import { World } from "cannon-es";
 import { GameObject } from "./game-object";
 import { KartController } from "./kart-controller";
 
-
 /**
  * Kart player controller.
  */
