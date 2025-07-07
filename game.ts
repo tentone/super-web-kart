@@ -7,6 +7,7 @@ import { Kart } from './kart';
 import { KartCamera, KartCameraMode } from './kart-camera';
 import { Sky } from 'three/examples/jsm/objects/Sky';
 import { Speedometer } from './speedometer';
+import { RaceStatus } from './kart-race-status';
 import { createTrackB } from './track';
 import { KartAIController } from './kart-ai-controller';
 import { KartPlayerController } from './kart-player-controller';
@@ -135,6 +136,9 @@ export class Game {
 
         this.gameObjects.push(new Ground());
         this.gameObjects.push(new Speedometer(kart));
+
+        // Race status to keep track of laps
+        this.gameObjects.push(new RaceStatus());
 
         
 

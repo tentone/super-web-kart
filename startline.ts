@@ -47,6 +47,10 @@ export class Startline extends GameObject {
             obj.castShadow = true;
             obj.receiveShadow = true;
         });
+
+        if (this.pos) {
+            this.mesh.position.copy(this.pos);
+        }
         
         this.mesh.add(new AxesHelper(1));
     }
