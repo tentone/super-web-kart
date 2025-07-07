@@ -30,6 +30,11 @@ export class TrackBlock extends PhysicsObject {
     public type: string = TrackBlockType.STRAIGHT;
 
     /**
+     * Normalized direction vector pointing to the next track block.
+     */
+    public direction: Vector3 = new Vector3();
+
+    /**
      * Constructor for the track block.
      * 
      * @param pos - Initial position.
@@ -37,10 +42,13 @@ export class TrackBlock extends PhysicsObject {
      */
     public constructor(pos: Vector3 = null, rot: number = 0, type: string = TrackBlockType.STRAIGHT) {
         super();
-        
+
         this.pos = pos;
         this.rot = rot;
         this.type = type;
+
+        // Default direction based on rotation. Will be updated when linking blocks.
+        this.direction.set(Math.cos(this.rot), 0, Math.sin(this.rot)).normalize();
     }
 
     
@@ -179,6 +187,7 @@ export class TrackBlock extends PhysicsObject {
             pos: this.pos,
             rot: this.rot,
             type: this.type,
+            direction: this.direction,
         }
     }
 }
