@@ -7,6 +7,7 @@ import { Kart } from './kart';
 import { KartCamera, KartCameraMode } from './kart-camera';
 import { Sky } from 'three/examples/jsm/objects/Sky';
 import { Speedometer } from './speedometer';
+import { WrongWayWarning } from './wrong-way-warning';
 import { createTrackB } from './track';
 import { KartAIController } from './kart-ai-controller';
 import { KartPlayerController } from './kart-player-controller';
@@ -135,6 +136,7 @@ export class Game {
 
         this.gameObjects.push(new Ground());
         this.gameObjects.push(new Speedometer(kart));
+        this.gameObjects.push(new WrongWayWarning(kart));
 
         
 
