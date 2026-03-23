@@ -149,7 +149,7 @@ export class Game {
         // Create all resource asyncronously
         const promises: Array<Promise<void>> = [];
         for (let i = 0; i < this.gameObjects.length; i++) {
-            promises.push(this.gameObjects[i].init());
+            promises.push(this.gameObjects[i].init(this.gameObjects));
         }
         await Promise.all(promises);
 

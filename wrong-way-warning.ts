@@ -3,6 +3,7 @@ import { World } from "cannon-es";
 import { GameObject } from "./game-object";
 import { Kart } from "./kart";
 import { WrongWayDetector } from "./wrong-way-detector";
+import { TrackBlock } from "./track-block";
 
 /**
  * Time in milliseconds the kart must be going the wrong way before the
@@ -37,6 +38,12 @@ export class WrongWayWarning extends GameObject {
     public element: HTMLElement;
 
     /**
+     * Detector instance built from the track blocks once the game objects
+     * are available in {@link init}.
+     */
+    private detector: WrongWayDetector | null = null;
+
+    /**
      * Accumulated time (ms) the kart has been going the wrong way.
      * Resets to 0 once the kart is back on track.
      */
@@ -61,7 +68,11 @@ export class WrongWayWarning extends GameObject {
         this.kart = kart;
     }
 
-    public init(): Promise<void> { return Promise.resolve(); }
+    public init(gameObjects: GameObject[]): Promise<void> {
+        const trackBlocks = gameObjects.filter((go): go is TrackBlock => go instanceof TrackBlock);
+        this.detector = new WrongWayDetector(trackBlocks);
+        return Promise.resolve();
+    }
 
     public create(scene: Scene, world: World): void {
         this.element = document.createElement('div');
@@ -85,7 +96,11 @@ export class WrongWayWarning extends GameObject {
     }
 
     public update(delta: number): void {
-        const goingWrong = WrongWayDetector.isGoingWrongWay(this.kart);
+        if (!this.detector) {
+            return;
+        }
+
+        const goingWrong = this.detector.isGoingWrongWay(this.kart);
 
         if (goingWrong) {
             this.wrongWayTime += delta;

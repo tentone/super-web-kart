@@ -1,34 +1,6 @@
 import { Vector3 } from "three";
 import { Kart } from "./kart";
-
-/**
- * Waypoints defining the correct driving direction around the track.
- * 
- * These are center-line positions sampled along the track path in order,
- * forming a closed loop. A kart that passes them in reverse order is
- * considered to be going the wrong way.
- */
-const WAYPOINTS: Vector3[] = [
-    new Vector3(5, 0, 0),       // Just after start, heading +X
-    new Vector3(85, 0, 0),      // Middle of first long straight (+X)
-    new Vector3(165, 0, 0),     // End of first long straight
-    new Vector3(193, 0, 30),    // Through first curve (heading +Z)
-    new Vector3(185, 0, 62),    // Near second curve/bends
-    new Vector3(200, 0, 82),    // Start of second straight, heading +X
-    new Vector3(250, 0, 82),    // Middle of second straight (+X)
-    new Vector3(275, 0, 110),   // Through third curve (heading +Z)
-    new Vector3(255, 0, 140),   // Start of return straight, heading -X
-    new Vector3(195, 0, 142),   // Middle of return straight (-X)
-    new Vector3(145, 0, 140),   // Near fourth curve
-    new Vector3(123, 0, 115),   // Heading -Z
-    new Vector3(123, 0, 82),    // South straight (-Z)
-    new Vector3(115, 0, 52),    // Through fifth curve, heading -X
-    new Vector3(80, 0, 43),     // Return path, heading -X
-    new Vector3(30, 0, 42),     // Middle of final return straight (-X)
-    new Vector3(2, 0, 50),      // Near final bends
-    new Vector3(-25, 0, 52),    // Through last curve
-    new Vector3(-25, 0, 10),    // Heading back toward start (+X/−Z)
-];
+import { TrackBlock } from "./track-block";
 
 /**
  * Minimum speed (in m/s) required before wrong-way detection activates.
@@ -49,55 +21,72 @@ const WRONG_WAY_THRESHOLD = -0.3;
  */
 const _kartPos = new Vector3();
 const _kartDir = new Vector3();
-const _expectedDir = new Vector3();
 
 /**
  * Detects whether a kart is travelling in the wrong direction around the track.
- * 
+ *
  * The algorithm:
- * 1. Project the kart position onto the XZ plane and find the nearest waypoint.
- * 2. Compute the expected forward direction vector toward the next waypoint.
- * 3. Compare the kart's velocity direction with this expected direction.
- *    A negative dot product (below the threshold) means the kart is going the
- *    wrong way.
+ * 1. Project the kart position onto the XZ plane and find the nearest track block.
+ * 2. Compare the kart's velocity direction with that block's {@link TrackBlock.worldDirection}.
+ * 3. A negative dot product below the threshold means the kart is going the wrong way.
+ *
+ * Waypoint data is derived from the {@link TrackBlock} objects passed to the
+ * constructor, so no hardcoded positions are needed — the track layout drives
+ * the detection automatically.
  */
 export class WrongWayDetector {
     /**
+     * Pre-computed (position, forward-direction) pairs built once from the
+     * track blocks supplied at construction time.
+     */
+    private readonly waypoints: ReadonlyArray<{readonly pos: Vector3; readonly dir: Vector3}>;
+
+    /**
+     * @param trackBlocks - All track blocks that make up the circuit.
+     *   Each block contributes its world-space position and forward direction.
+     *   Blocks with a null position are silently ignored.
+     */
+    public constructor(trackBlocks: TrackBlock[]) {
+        this.waypoints = trackBlocks
+            .filter(b => b.pos !== null)
+            .map(b => ({ pos: b.pos, dir: b.worldDirection }));
+    }
+
+    /**
      * Returns true when the kart is going in the wrong direction around the track.
-     * 
+     *
      * @param kart - The kart to evaluate.
      */
-    public static isGoingWrongWay(kart: Kart): boolean {
+    public isGoingWrongWay(kart: Kart): boolean {
+        if (this.waypoints.length === 0) {
+            return false;
+        }
+
         const velocity = kart.body.velocity;
-        const speed = velocity.length();
 
         // Skip detection when the kart is nearly stationary
-        if (speed < MIN_SPEED) {
+        if (velocity.length() < MIN_SPEED) {
             return false;
         }
 
         // Kart position projected onto XZ plane (reuse temporary vector)
         _kartPos.set(kart.body.position.x, 0, kart.body.position.z);
 
-        // Find the index of the nearest waypoint
-        let nearestIdx = 0;
+        // Find the nearest track block
+        let nearest = this.waypoints[0];
         let minDist = Infinity;
-        for (let i = 0; i < WAYPOINTS.length; i++) {
-            const dist = _kartPos.distanceTo(WAYPOINTS[i]);
+        for (const wp of this.waypoints) {
+            const dist = _kartPos.distanceTo(wp.pos);
             if (dist < minDist) {
                 minDist = dist;
-                nearestIdx = i;
+                nearest = wp;
             }
         }
-
-        // Expected forward direction from nearest waypoint to the next one (reuse temporary vector)
-        const nextIdx = (nearestIdx + 1) % WAYPOINTS.length;
-        _expectedDir.copy(WAYPOINTS[nextIdx]).sub(WAYPOINTS[nearestIdx]).normalize();
 
         // Kart velocity direction projected onto XZ plane (reuse temporary vector)
         _kartDir.set(velocity.x, 0, velocity.z).normalize();
 
         // Negative dot product → kart is travelling against the expected direction
-        return _kartDir.dot(_expectedDir) < WRONG_WAY_THRESHOLD;
+        return _kartDir.dot(nearest.dir) < WRONG_WAY_THRESHOLD;
     }
 }
