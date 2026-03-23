@@ -10,6 +10,7 @@ import { Speedometer } from './speedometer';
 import { createTrackB } from './track';
 import { KartAIController } from './kart-ai-controller';
 import { KartPlayerController } from './kart-player-controller';
+import { SkidMarks } from './skid-marks';
 
 /**
  * Game lifecycle class.
@@ -126,11 +127,13 @@ export class Game {
 
         const kart = new Kart(new Vector3(0, 1, 2), new KartPlayerController());
         this.gameObjects.push(kart);
-    
+        this.gameObjects.push(new SkidMarks(kart));
+
         // Add AI karts
         for (let i = 0; i < ai; i++) {
-            const oponnent = new Kart(new Vector3(-i*5, 1, 2 * Math.sin(i * Math.PI)), new KartAIController());
-            this.gameObjects.push(oponnent);
+            const opponent = new Kart(new Vector3(-i*5, 1, 2 * Math.sin(i * Math.PI)), new KartAIController());
+            this.gameObjects.push(opponent);
+            this.gameObjects.push(new SkidMarks(opponent));
         }
 
         this.gameObjects.push(new Ground());
