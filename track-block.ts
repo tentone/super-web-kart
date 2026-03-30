@@ -1,4 +1,4 @@
-import { AxesHelper, Group, Scene, Vector3 } from "three";
+import { AxesHelper, Euler, Group, Scene, Vector3 } from "three";
 import { Body, Box, Cylinder, Quaternion, Vec3, World } from "cannon-es";
 import { PhysicsObject } from "./physics-object";
 import { LoaderUtils } from "./loader-utils";
@@ -30,17 +30,56 @@ export class TrackBlock extends PhysicsObject {
     public type: string = TrackBlockType.STRAIGHT;
 
     /**
-     * Constructor for the track block.
-     * 
-     * @param pos - Initial position.
-     * @param rot - Rotation of the track block.
+     * Default forward direction of the block in local space (before rotation).
+     * For all block types the unrotated road runs along the +X axis.
      */
-    public constructor(pos: Vector3 = null, rot: number = 0, type: string = TrackBlockType.STRAIGHT) {
+    public direction: Vector3 = new Vector3(1, 0, 0);
+
+    /**
+     * When true, the effective world direction is negated.
+     *
+     * Use this for blocks whose geometry is symmetric under 180° rotation
+     * (e.g. a straight placed with rot=0 that the kart traverses in the -X
+     * direction) so that simply applying the block's rotation does not produce
+     * the correct forward vector.
+     */
+    public inverseDirection: boolean = false;
+
+    /**
+     * Returns the forward direction of this block in world space.
+     *
+     * Obtained by rotating the local {@link direction} by the block's Y-axis
+     * rotation angle, then negating the result when {@link inverseDirection}
+     * is true. The result is cached after the first call.
+     */
+    public get worldDirection(): Vector3 {
+        if (!this._worldDirection) {
+            this._worldDirection = this.direction.clone().applyEuler(new Euler(0, this.rot, 0));
+            if (this.inverseDirection) {
+                this._worldDirection.negate();
+            }
+        }
+        return this._worldDirection;
+    }
+
+    /** Cached result of {@link worldDirection}. */
+    private _worldDirection: Vector3 | null = null;
+
+    /**
+     * Constructor for the track block.
+     *
+     * @param pos - Initial position.
+     * @param rot - Rotation of the track block around the Y axis (radians).
+     * @param type - Block type ('straight', 'bend', or 'curve').
+     * @param inverseDirection - When true, the world direction is negated.
+     */
+    public constructor(pos: Vector3 = null, rot: number = 0, type: string = TrackBlockType.STRAIGHT, inverseDirection: boolean = false) {
         super();
         
         this.pos = pos;
         this.rot = rot;
         this.type = type;
+        this.inverseDirection = inverseDirection;
     }
 
     
@@ -179,6 +218,7 @@ export class TrackBlock extends PhysicsObject {
             pos: this.pos,
             rot: this.rot,
             type: this.type,
+            inverseDirection: this.inverseDirection,
         }
     }
 }
